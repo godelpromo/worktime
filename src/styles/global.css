@@ -437,7 +437,7 @@ input[type='radio'] {
   align-items: center;
   justify-content: center;
   min-width: 2.9rem;
-  min-height: calc(var(--control-height) - 2px);
+  min-height: var(--control-height);
   padding-inline: var(--space-3);
   font-weight: 600;
   cursor: pointer;

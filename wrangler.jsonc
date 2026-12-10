@@ -1,0 +1,15 @@
+// Cloudflare Workers static-assets configuration. There is no Worker script: the site is
+// plain files from `astro build`. Deploying is an owner step; see README.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Placeholder. Rename to the final project name before the first deploy.
+  "name": "work-time-toolbox",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths get dist/404.html with a real 404 status.
+    "not_found_handling": "404-page",
+    // /work-hours-calculator redirects to /work-hours-calculator/, matching the canonical URLs.
+    "html_handling": "auto-trailing-slash"
+  }
+}
