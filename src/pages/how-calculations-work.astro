@@ -1,0 +1,19 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const entry = await getEntry('pages', 'how-calculations-work');
+if (!entry) throw new Error('Missing how-calculations-work content');
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  breadcrumb={[{ name: 'How calculations work', path: '/how-calculations-work/' }]}
+>
+  <h1>{entry.data.heading}</h1>
+  <div class="prose">
+    <Content />
+  </div>
+</BaseLayout>

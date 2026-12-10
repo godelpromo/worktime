@@ -1,0 +1,36 @@
+---
+/** Static minutes-to-decimal reference, generated from the calculation engine at build time. */
+import { formatDecimalHours, isDecimalExact } from '../lib/time/format';
+
+const minutes = [1, 5, 6, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 48, 50, 54, 60];
+---
+
+<h2 id="reference-table">Minutes to decimal hours reference</h2>
+<p>
+  Common values for quick lookup. &ldquo;Exact&rdquo; means the two-place figure is the true value; the others are rounded
+  and the four-place figure is closer.
+</p>
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Minutes</th>
+        <th scope="col">Decimal hours (2 places)</th>
+        <th scope="col">Decimal hours (4 places)</th>
+        <th scope="col">Two-place value</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        minutes.map((value) => (
+          <tr>
+            <th scope="row">{value}</th>
+            <td>{formatDecimalHours(value, 2)}</td>
+            <td>{formatDecimalHours(value, 4)}</td>
+            <td>{isDecimalExact(value, 2) ? 'Exact' : 'Rounded'}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

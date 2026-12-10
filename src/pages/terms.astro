@@ -1,0 +1,76 @@
+---
+import PlaceholderNotice from '../components/PlaceholderNotice.astro';
+import { site } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Terms of Use"
+  description={`The terms for using ${site.name}: free calculators provided as is, for durations only, with no payroll, legal or professional advice.`}
+  breadcrumb={[{ name: 'Terms', path: '/terms/' }]}
+>
+  <h1>Terms of use</h1>
+  <PlaceholderNotice />
+  <div class="prose">
+    <p>Last reviewed: {site.policiesUpdated}</p>
+    <p>
+      {site.name} is operated by {site.operator.name}, {site.operator.location}. By using the site you agree to these terms.
+    </p>
+
+    <h2>What the site provides</h2>
+    <p>
+      The site provides free calculators for working time. They calculate durations from the values you enter, using the
+      rules described on <a href="/how-calculations-work/">how calculations work</a>.
+    </p>
+
+    <h2>Not payroll, legal or professional advice</h2>
+    <p>
+      Results are arithmetic. They are not payroll records and are not legal, tax, accounting or employment advice. The
+      tools do not apply pay rates, overtime rules, required breaks, rounding policies, daylight-saving adjustments or
+      time-zone conversions. You are responsible for checking any result before relying on it, including for pay,
+      invoicing or compliance.
+    </p>
+
+    <h2>No warranty</h2>
+    <p>
+      The site is provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo;, without warranties of any kind, to the extent
+      the law allows. We try to keep the calculators correct and available but do not promise that they are free of
+      errors or interruptions.
+    </p>
+
+    <h2>Limitation of liability</h2>
+    <p>
+      To the extent the law allows, {site.operator.name} is not liable for losses arising from use of the site or reliance
+      on its results. Nothing in these terms limits liability that cannot be limited by law.
+    </p>
+
+    <h2>Your data</h2>
+    <p>
+      What you type stays in your browser unless you choose to save a timesheet on your own device. You are responsible
+      for keeping your own copies; a saved draft is not a backup. See the <a href="/privacy/">privacy page</a>.
+    </p>
+
+    <h2>Acceptable use</h2>
+    <p>
+      Do not try to disrupt the site, probe it for vulnerabilities without permission, or copy it wholesale by automated
+      means. Normal personal and business use of the calculators is welcome.
+    </p>
+
+    <h2>Advertising and links</h2>
+    <p>
+      The site may show advertising and may link to other websites. We are not responsible for the content of
+      advertisements or of sites we do not operate.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      The tools and these terms may change. The review date at the top shows when the terms were last updated. Continued
+      use after a change means you accept the updated terms.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      Questions about these terms can be sent to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+    </p>
+  </div>
+</BaseLayout>

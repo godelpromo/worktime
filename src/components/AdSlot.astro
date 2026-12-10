@@ -1,0 +1,36 @@
+---
+/**
+ * Reserved ad placement. Renders nothing unless ads are active for this build
+ * (see src/config/ads.ts) and this placement has a slot ID.
+ * Placements sit below the complete calculator and results, never between controls,
+ * and are hidden when printing.
+ */
+import type { AdPlacement } from '../config/ads';
+import { currentAds as ads } from '../config/currentAds';
+
+interface Props {
+  placement: AdPlacement;
+}
+
+const { placement } = Astro.props;
+const slot = ads.slots[placement];
+---
+
+{
+  ads.active && slot && (
+    <aside class="ad-slot no-print" aria-label="Advertisement" data-ad-placement={placement}>
+      <p class="ad-slot__label">Advertisement</p>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={ads.client}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </aside>
+  )
+}

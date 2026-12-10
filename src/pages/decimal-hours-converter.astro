@@ -1,0 +1,10 @@
+---
+import DecimalConverter from '../components/calculators/DecimalConverter';
+import MinutesReferenceTable from '../components/MinutesReferenceTable.astro';
+import ToolLayout from '../layouts/ToolLayout.astro';
+---
+
+<ToolLayout slug="decimal-hours-converter">
+  <DecimalConverter client:load />
+  <MinutesReferenceTable slot="before-content" />
+</ToolLayout>

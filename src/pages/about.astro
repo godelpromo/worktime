@@ -1,0 +1,52 @@
+---
+import PlaceholderNotice from '../components/PlaceholderNotice.astro';
+import { site } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About"
+  description={`What ${site.name} is, who runs it, how the calculators are built and tested, and what they deliberately do not do.`}
+  breadcrumb={[{ name: 'About', path: '/about/' }]}
+>
+  <h1>About {site.name}</h1>
+  <PlaceholderNotice />
+  <div class="prose">
+    <p>
+      {site.name} is a small set of free calculators for working time: hours in a shift, two-week timesheets, overnight
+      shifts, clock-out times, decimal-hour conversion and adding up durations.
+    </p>
+
+    <h2>What the site is for</h2>
+    <p>
+      The tools are meant for people working out their own hours: employees checking a shift, contractors preparing a
+      timesheet, and anyone who needs to turn minutes into decimal hours. They aim to be quick to use on a phone, clear
+      about how each number was reached, and easy to print.
+    </p>
+
+    <h2>What it is not</h2>
+    <p>
+      {site.name} is not a payroll system and is not a source of legal or payroll advice. It calculates durations only. It
+      does not work out pay, overtime, tax, or employer rounding rules, and it does not adjust for daylight-saving changes
+      or time zones. Check results against your own records before relying on them.
+    </p>
+
+    <h2>How it works</h2>
+    <p>
+      All six tools share one calculation module with automated tests for its rules and for every worked example on the
+      site. Calculations run in your browser; there are no accounts and no server that receives what you type. The rules are
+      written out in full on <a href="/how-calculations-work/">how calculations work</a>.
+    </p>
+
+    <h2>Who runs it</h2>
+    <p>
+      The site is operated by {site.operator.name}, {site.operator.location}. It is free to use and may be supported by
+      advertising. The <a href="/privacy/">privacy page</a> says what is and is not in use right now.
+    </p>
+
+    <h2>Found a problem?</h2>
+    <p>
+      Bug reports are welcome. See the <a href="/contact/">contact page</a> for how to send one.
+    </p>
+  </div>
+</BaseLayout>
