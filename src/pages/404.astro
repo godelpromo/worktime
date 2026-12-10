@@ -1,0 +1,28 @@
+---
+import { toolPath, tools } from '../config/tools';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="This page does not exist. Use the links to find a work-time calculator."
+  noindex
+  noCanonical
+>
+  <h1>Page not found</h1>
+  <p class="lede">There is no page at this address. It may have been moved, or the link may be mistyped.</p>
+  <h2>Go to a calculator</h2>
+  <ul>
+    {
+      tools.map((tool) => (
+        <li>
+          <a href={toolPath(tool)}>{tool.name}</a>: {tool.summary}
+        </li>
+      ))
+    }
+  </ul>
+  <p>
+    Or start from the <a href="/">home page</a>. If a link on this site brought you here, please
+    <a href="/contact/">report it</a>.
+  </p>
+</BaseLayout>

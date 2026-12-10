@@ -1,0 +1,165 @@
+---
+import '../styles/global.css';
+import { PUBLIC_ADSENSE_CLIENT, PUBLIC_ADSENSE_SLOT_BELOW_TOOL, PUBLIC_ADSENSE_SLOT_IN_CONTENT, PUBLIC_ADS_ENABLED, PUBLIC_DEPLOY_ENV } from 'astro:env/client';
+import { resolveAds } from '../config/ads';
+import { assertReadyForProduction, site } from '../config/site';
+import { toolPath, tools } from '../config/tools';
+
+interface Crumb {
+  name: string;
+  path: string;
+}
+
+interface Props {
+  /** Page title without the site name. */
+  title: string;
+  description: string;
+  /** Trail after "Home". The last item is the current page. */
+  breadcrumb?: Crumb[];
+  /** Keep this page out of search results (404). */
+  noindex?: boolean;
+  /** Use the wide container (timecard). */
+  wide?: boolean;
+  /** Omit the canonical link (404). */
+  noCanonical?: boolean;
+}
+
+const { title, description, breadcrumb = [], noindex = false, wide = false, noCanonical = false } = Astro.props;
+
+const isProduction = PUBLIC_DEPLOY_ENV === 'production';
+if (isProduction) assertReadyForProduction();
+
+const ads = resolveAds({
+  deployEnv: PUBLIC_DEPLOY_ENV,
+  enabled: PUBLIC_ADS_ENABLED,
+  client: PUBLIC_ADSENSE_CLIENT,
+  slotBelowTool: PUBLIC_ADSENSE_SLOT_BELOW_TOOL,
+  slotInContent: PUBLIC_ADSENSE_SLOT_IN_CONTENT,
+});
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = Astro.url.pathname === '/' ? `${site.name}: ${title}` : `${title} | ${site.name}`;
+const trail: Crumb[] = [{ name: 'Home', path: '/' }, ...breadcrumb];
+const breadcrumbJsonLd =
+  breadcrumb.length > 0
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: trail.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.name,
+          item: new URL(crumb.path, Astro.site).href,
+        })),
+      })
+    : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!noCanonical && <link rel="canonical" href={canonical} />}
+    {(noindex || !isProduction) && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noCanonical && <meta property="og:url" content={canonical} />}
+    <meta name="theme-color" content="#0b57a4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {breadcrumbJsonLd && <script type="application/ld+json" set:html={breadcrumbJsonLd} />}
+    {
+      ads.active && ads.client && (
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads.client}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="site-name" href="/">{site.name}</a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li><a href="/#tools">All tools</a></li>
+            <li><a href="/how-calculations-work/">How calculations work</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div class:list={['container', wide && 'container--wide']}>
+        {
+          breadcrumb.length > 0 && (
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <ol>
+                {trail.map((crumb, index) => (
+                  <li>
+                    {index === trail.length - 1 ? (
+                      <span aria-current="page">{crumb.name}</span>
+                    ) : (
+                      <a href={crumb.path}>{crumb.name}</a>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+        <slot />
+        <p class="print-only print-footer">
+          Calculated with {site.name}{!noCanonical && ` (${canonical})`}. Times are plain clock differences using 24-hour
+          days, with no daylight-saving or time-zone adjustment. Check the figures before relying on them.
+        </p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <nav aria-label="Tools">
+          <h2>Tools</h2>
+          <ul>
+            {tools.map((tool) => (
+              <li>
+                <a href={toolPath(tool)}>{tool.name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="About this site">
+          <h2>About this site</h2>
+          <ul>
+            <li><a href="/how-calculations-work/">How calculations work</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/privacy/">Privacy</a></li>
+            <li><a href="/terms/">Terms</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+        <p>
+          {site.name} calculates durations only. It does not work out pay, overtime, or legal rounding, and it is not
+          payroll or legal advice.
+        </p>
+      </div>
+    </footer>
+    {
+      ads.active && (
+        <script is:inline>
+          {`document.querySelectorAll('ins.adsbygoogle').forEach(function () {
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+          });`}
+        </script>
+      )
+    }
+  </body>
+</html>

@@ -30,7 +30,7 @@ describe('buildEvent', () => {
 
   it('rejects unknown tools, event types, formats and categories', () => {
     expect(buildEvent('tool_used', { tool: '09:00-17:30' } as never)).toBeNull();
-    expect(buildEvent('page_scrolled' as never, { tool: 'work-hours' })).toBeNull();
+    expect(buildEvent('page_scrolled' as never, { tool: 'work-hours' } as never)).toBeNull();
     expect(buildEvent('export_requested', { tool: 'timecard', format: 'Alex timesheet.csv' } as never)).toBeNull();
     expect(buildEvent('validation_error', { tool: 'timecard', category: 'End 25:00 is invalid' } as never)).toBeNull();
     expect(buildEvent('export_requested', { tool: 'timecard' } as never)).toBeNull();

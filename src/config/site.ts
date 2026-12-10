@@ -20,6 +20,15 @@ export const site = {
   contactEmail: 'bugs@example.com',
   /** Shown on Privacy and Terms. Update whenever those pages change. */
   policiesUpdated: '[Date policies were last reviewed]',
+  vendors: {
+    /** Company that serves the site and therefore sees ordinary request data. */
+    hosting: 'Cloudflare',
+    /**
+     * Analytics service, once one is chosen and wired to `setAnalyticsSink`.
+     * While this is null the privacy page says no analytics service is used.
+     */
+    analytics: null as string | null,
+  },
 } as const;
 
 const PLACEHOLDER = /\[[^\]]+\]|@example\.com$/;

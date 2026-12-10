@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatDecimalHours, formatDuration } from './format';
 import { TIMECARD_DAYS } from './limits';
-import { blankRowInput, calculateTimecard, type TimecardRowInput } from './timecard';
+import { blankRowInput, calculateTimecard, isValidPeriodStart, type TimecardRowInput } from './timecard';
 
 function row(start: string, end: string, breakText = '', endNextDay = false): TimecardRowInput {
   return {
@@ -187,5 +187,20 @@ describe('calculateTimecard: invariants and limits', () => {
     });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.code).toBe('TOO_MANY_ROWS');
+  });
+});
+
+describe('isValidPeriodStart', () => {
+  it('accepts a start whose 14 days all fall inside the supported years', () => {
+    expect(isValidPeriodStart('2026-12-14')).toBe(true);
+    expect(isValidPeriodStart('2200-12-18')).toBe(true);
+  });
+
+  it('rejects invalid dates and starts whose last day would pass the supported range', () => {
+    expect(isValidPeriodStart('')).toBe(false);
+    expect(isValidPeriodStart('2026-02-30')).toBe(false);
+    expect(isValidPeriodStart('2200-12-19')).toBe(false);
+    const result = calculateTimecard({ periodStart: '2200-12-25', mode: '24h', rows: rows([]) });
+    expect(result.ok).toBe(false);
   });
 });

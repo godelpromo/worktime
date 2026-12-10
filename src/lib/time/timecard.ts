@@ -151,12 +151,17 @@ function weekSubtotal(rows: readonly TimecardRowResult[]): number | null {
   return total;
 }
 
+/** True when the date is valid and all 14 days of the period stay within the supported years. */
+export function isValidPeriodStart(date: string): boolean {
+  return isValidDateOnly(date) && isValidDateOnly(addDays(date, TIMECARD_DAYS - 1));
+}
+
 /**
  * Calculates every row, the two seven-day subtotals and the period total. Totals are
  * sums of whole minutes; decimal hours are derived from those sums when displayed.
  */
 export function calculateTimecard(input: TimecardInput): Result<TimecardResult> {
-  if (!isValidDateOnly(input.periodStart)) {
+  if (!isValidPeriodStart(input.periodStart)) {
     return err('DATE_INVALID', 'invalid_date', 'Choose a valid period start date.');
   }
   if (input.rows.length > TIMECARD_DAYS) {

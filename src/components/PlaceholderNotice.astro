@@ -1,0 +1,15 @@
+---
+/** Visible reminder on operator pages while site details are still placeholders. Never rendered in production. */
+import { placeholderFields } from '../config/site';
+
+const missing = placeholderFields();
+---
+
+{
+  missing.length > 0 && (
+    <p class="placeholder-note" data-testid="placeholder-note">
+      <strong>Draft.</strong> The operator and contact details on this page are placeholders. They must be replaced in
+      <code>src/config/site.ts</code> before the site is published.
+    </p>
+  )
+}

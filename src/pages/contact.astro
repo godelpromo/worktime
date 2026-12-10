@@ -1,0 +1,44 @@
+---
+import PlaceholderNotice from '../components/PlaceholderNotice.astro';
+import { site } from '../config/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contact and Bug Reports"
+  description={`How to report a wrong result or a broken page on ${site.name}, and what to include so the problem can be reproduced.`}
+  breadcrumb={[{ name: 'Contact', path: '/contact/' }]}
+>
+  <h1>Contact and bug reports</h1>
+  <PlaceholderNotice />
+  <div class="prose">
+    <p>
+      If a calculator gives a result you believe is wrong, or a page does not work, please email
+      <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+    </p>
+
+    <h2>What helps</h2>
+    <ul>
+      <li>Which tool you were using.</li>
+      <li>What you entered, what you expected, and what you got instead.</li>
+      <li>Your device and browser, for example &ldquo;iPhone, Safari&rdquo;.</li>
+    </ul>
+    <p>
+      Only include details you are comfortable sharing. Example times are enough; there is no need to send a real
+      timesheet or anyone&rsquo;s name.
+    </p>
+
+    <h2>What this address is not for</h2>
+    <p>
+      This is a bug-report mailbox for a small free site. There is no live support, and custom calculations, payroll
+      questions and legal questions cannot be answered. Reports are read, but a personal reply is not guaranteed.
+    </p>
+
+    <h2>Before you write</h2>
+    <p>
+      Many surprising results come from a rule that is working as intended, such as an end time that needs the next-day
+      option or a decimal that has been rounded. <a href="/how-calculations-work/">How calculations work</a> lists every
+      rule and limit.
+    </p>
+  </div>
+</BaseLayout>

@@ -7,10 +7,9 @@
  * calculations keep working.
  */
 
-import { isValidDateOnly } from '../time/dateOnly';
 import { TIMECARD_DAYS } from '../time/limits';
 import type { TimeMode } from '../time/parse';
-import type { TimecardRowInput, TimeFieldInput } from '../time/timecard';
+import { isValidPeriodStart, type TimecardRowInput, type TimeFieldInput } from '../time/timecard';
 
 export const DRAFT_KEY = 'wtt.timecard-draft';
 export const DRAFT_VERSION = 1;
@@ -76,7 +75,7 @@ function readRow(value: unknown): TimecardRowInput | null {
 function readDraft(value: unknown): TimecardDraft | null {
   if (!isRecord(value)) return null;
   if (!shortString(value.savedAt, 40) || !shortString(value.name, MAX_NAME_LENGTH)) return null;
-  if (typeof value.periodStart !== 'string' || !isValidDateOnly(value.periodStart)) return null;
+  if (typeof value.periodStart !== 'string' || !isValidPeriodStart(value.periodStart)) return null;
   if (value.mode !== '12h' && value.mode !== '24h') return null;
   if (!Array.isArray(value.rows) || value.rows.length !== TIMECARD_DAYS) return null;
   const rows: TimecardRowInput[] = [];

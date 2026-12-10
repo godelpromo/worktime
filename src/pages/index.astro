@@ -1,0 +1,83 @@
+---
+import { site } from '../config/site';
+import { toolPath, tools } from '../config/tools';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Work Hours, Timecard and Time Calculators" description={site.description} wide>
+  <h1>Work-time calculators that show their work</h1>
+  <p class="lede">
+    Calculate the hours in a shift, fill in a two-week timesheet, find your clock-out time, or convert between minutes and
+    decimal hours. Every result comes with the steps used to reach it.
+  </p>
+
+  <section id="tools" aria-labelledby="tools-heading">
+    <h2 id="tools-heading">Choose a tool</h2>
+    <ul class="card-grid">
+      {
+        tools.map((tool) => (
+          <li>
+            <div class="card">
+              <h3>
+                <a href={toolPath(tool)}>{tool.name}</a>
+              </h3>
+              <p>{tool.summary}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="which-heading">
+    <h2 id="which-heading">Which one do I need?</h2>
+    <ul>
+      <li>
+        <strong>One shift today:</strong> the <a href="/work-hours-calculator/">work hours calculator</a> subtracts unpaid
+        breaks and gives hours and minutes plus decimal hours.
+      </li>
+      <li>
+        <strong>A night shift:</strong> the <a href="/overnight-shift-calculator/">overnight shift calculator</a> is set up
+        for shifts that cross midnight and shows the time on each side of it.
+      </li>
+      <li>
+        <strong>A pay period:</strong> the <a href="/biweekly-timecard-calculator/">biweekly timecard</a> totals up to 14 days
+        and can be printed or downloaded as a CSV.
+      </li>
+      <li>
+        <strong>Planning your day:</strong> the <a href="/clock-out-calculator/">clock-out calculator</a> tells you when you
+        will have worked your target time.
+      </li>
+      <li>
+        <strong>Filling in a form that wants decimals:</strong> the <a href="/decimal-hours-converter/">decimal hours
+        converter</a> turns 7:45 into 7.75 and back.
+      </li>
+      <li>
+        <strong>Adding up a list of times:</strong> <a href="/time-duration-calculator/">add or subtract time</a> handles
+        durations of any length.
+      </li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="how-heading">
+    <h2 id="how-heading">How the tools behave</h2>
+    <ul>
+      <li>
+        <strong>Nothing is guessed.</strong> An end time earlier than the start is an error until you say the shift ended the
+        next day. 12-hour times need AM or PM.
+      </li>
+      <li>
+        <strong>Totals stay exact.</strong> Time is added in whole minutes, and decimal hours are rounded once from the
+        total, not summed from rounded rows.
+      </li>
+      <li>
+        <strong>Your entries stay in your browser.</strong> Calculations run on your device. The timesheet can be remembered
+        on your device only if you choose that.
+      </li>
+      <li>
+        <strong>Durations only.</strong> There are no pay, overtime, or legal rounding calculations. See
+        <a href="/how-calculations-work/">how calculations work</a> for the rules and their limits.
+      </li>
+    </ul>
+  </section>
+</BaseLayout>
