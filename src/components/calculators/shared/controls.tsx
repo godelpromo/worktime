@@ -164,14 +164,22 @@ interface BreakListProps {
 export function BreakList({ prefix, breaks, onChange, errorFor, legend = 'Unpaid breaks' }: BreakListProps) {
   const addButton = useRef<HTMLButtonElement>(null);
   const focusNewest = useRef(false);
+  const focusAfterRemove = useRef(false);
   const newestId = breaks[breaks.length - 1]?.id;
 
+  // Focus moves after the list has re-rendered: to the new field after Add, and after
+  // Remove to the Add button, which only exists again once the list is below its limit.
   useEffect(() => {
     if (focusNewest.current && newestId) {
       focusNewest.current = false;
       document.getElementById(fieldId(prefix, `break:${newestId}`))?.focus();
     }
-  }, [newestId, prefix]);
+    if (focusAfterRemove.current) {
+      focusAfterRemove.current = false;
+      const target = addButton.current ?? (newestId ? document.getElementById(fieldId(prefix, `break:${newestId}`)) : null);
+      target?.focus();
+    }
+  }, [breaks.length, newestId, prefix]);
 
   return (
     <fieldset>
@@ -205,8 +213,8 @@ export function BreakList({ prefix, breaks, onChange, errorFor, legend = 'Unpaid
                     type="button"
                     className="button button--quiet"
                     onClick={() => {
+                      focusAfterRemove.current = true;
                       onChange(breaks.filter((other) => other.id !== item.id));
-                      addButton.current?.focus();
                     }}
                   >
                     Remove<span className="visually-hidden"> break {index + 1}</span>
@@ -284,10 +292,21 @@ export function ErrorSummary({
   describe?: (error: FieldError) => string;
 }) {
   if (errors.length === 0) return null;
+  // Not a live region: Calculate moves focus here, which reads the heading and the list
+  // once. A live region would read the whole summary again whenever it changed while
+  // the person was typing a correction.
   return (
-    <div className="error-summary" role="alert" tabIndex={-1} ref={summaryRef}>
-      <h3>{errors.length === 1 ? 'Check 1 field' : `Check ${errors.length} fields`}</h3>
-      <ul>
+    <div
+      className="error-summary"
+      role="group"
+      aria-labelledby={`${prefix}-errors-title`}
+      aria-describedby={`${prefix}-errors-list`}
+      tabIndex={-1}
+      ref={summaryRef}
+      data-testid="error-summary"
+    >
+      <h3 id={`${prefix}-errors-title`}>{errors.length === 1 ? 'Check 1 field' : `Check ${errors.length} fields`}</h3>
+      <ul id={`${prefix}-errors-list`}>
         {errors.map((error) => (
           <li key={error.field}>
             <a href={`#${fieldId(prefix, error.field)}`}>
@@ -301,12 +320,22 @@ export function ErrorSummary({
   );
 }
 
-/** Polite live region. Only explicit Calculate results are sent here. */
-export function Announcer({ message }: { message: string }) {
+/**
+ * Polite live regions for explicit Calculate results. Two regions take turns: each
+ * Calculate fills one and empties the other, so pressing Calculate again with the same
+ * result is still a change that screen readers announce.
+ */
+export function Announcer({ announcement }: { announcement: { text: string; count: number } }) {
+  const first = announcement.count % 2 === 1;
   return (
-    <div className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
-      {message}
-    </div>
+    <>
+      <div className="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="announcer">
+        {first ? announcement.text : ''}
+      </div>
+      <div className="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-testid="announcer">
+        {first ? '' : announcement.text}
+      </div>
+    </>
   );
 }
 

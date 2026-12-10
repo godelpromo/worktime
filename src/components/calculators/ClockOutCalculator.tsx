@@ -60,7 +60,7 @@ export default function ClockOutCalculator() {
       <h2 id={`${PREFIX}-title`} className="no-print">
         Enter your start and target
       </h2>
-      <form className="no-print" onSubmit={onSubmit} noValidate>
+      <form className="no-print" method="dialog" onSubmit={onSubmit} noValidate>
         <div className="settings-row">
           <ModeToggle id={PREFIX} mode={mode} onChange={setMode} />
         </div>
@@ -124,7 +124,7 @@ export default function ClockOutCalculator() {
         </div>
       </form>
 
-      <Announcer message={calc.announcement} />
+      <Announcer announcement={calc.announcement} />
 
       {calc.status === 'ok' && description ? (
         <div className="result" data-testid="result">

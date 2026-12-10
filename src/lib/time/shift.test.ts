@@ -218,10 +218,19 @@ describe('calculateClockOut', () => {
             endDayOffset: out.endDayOffset as 0 | 1,
             breakMinutes: breaks,
           });
-          if (shift.ok) expect(shift.value.netMinutes).toBe(target);
+          expect(ok(shift).netMinutes).toBe(target);
         }
       }
     }
+  });
+
+  it('limits planned unpaid breaks to 24 hours in total', () => {
+    const atLimit = ok(calculateClockOut({ startMinutes: 0, targetWorkMinutes: 480, breakMinutes: [720, 720] }));
+    expect(atLimit.breakMinutes).toBe(1440);
+    expect(code(calculateClockOut({ startMinutes: 0, targetWorkMinutes: 480, breakMinutes: [720, 721] }))).toBe('BREAKS_TOO_LONG');
+    // The latest possible clock-out is therefore two days after a late start.
+    const latest = ok(calculateClockOut({ startMinutes: 1439, targetWorkMinutes: 1440, breakMinutes: [1440] }));
+    expect(latest.endDayOffset).toBe(2);
   });
 
   it('rejects a target above 24 hours', () => {

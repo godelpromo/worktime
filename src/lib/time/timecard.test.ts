@@ -167,10 +167,28 @@ describe('calculateTimecard: invariants and limits', () => {
     expect(result.weekMinutes[0]! + result.weekMinutes[1]!).toBe(rowSum);
   });
 
-  it('adding a blank day or a zero-minute break changes nothing', () => {
-    const base = card([row('09:00', '17:00', '30')]);
-    const withZeroBreak = card([row('09:00', '17:00', '30'), row('10:00', '10:00', '0')]);
-    expect(withZeroBreak.totalMinutes).toBe(base.totalMinutes);
+  it('a zero-minute break changes nothing', () => {
+    const base = card([row('09:00', '17:00')]);
+    expect(base.totalMinutes).toBe(480);
+    expect(card([row('09:00', '17:00', '0')]).totalMinutes).toBe(480);
+    expect(card([row('09:00', '17:00', '0:00')]).totalMinutes).toBe(480);
+  });
+
+  it('a blank day or a zero-length day adds nothing, wherever it sits', () => {
+    const worked = row('09:00', '17:00', '30');
+    const base = card([worked]);
+    const blankFirst = card([blankRowInput(), worked]);
+    expect(blankFirst.totalMinutes).toBe(base.totalMinutes);
+    expect(blankFirst.workedDays).toBe(base.workedDays);
+    expect(card([worked, row('10:00', '10:00')]).totalMinutes).toBe(base.totalMinutes);
+  });
+
+  it('a longer unpaid break lowers the day, the week and the period by the same amount', () => {
+    const base = card([row('09:00', '17:00', '30'), row('09:00', '17:00', '30')]);
+    const longer = card([row('09:00', '17:00', '30'), row('09:00', '17:00', '75')]);
+    expect(base.totalMinutes! - longer.totalMinutes!).toBe(45);
+    expect(base.weekMinutes[0]! - longer.weekMinutes[0]!).toBe(45);
+    expect(longer.weekMinutes[1]).toBe(base.weekMinutes[1]);
   });
 
   it('rejects an invalid period start date', () => {

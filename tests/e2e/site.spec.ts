@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
-import { ALL_PATHS, TOOL_PATHS } from './helpers';
+import { ALL_PATHS, SUPPORT_PATHS, TOOL_PATHS } from './helpers';
 
 const ORIGIN = 'https://example.com';
 
@@ -97,6 +98,20 @@ test.describe('crawling controls', () => {
       expect(await (await request.get(path)).text(), path).toContain('<meta name="robots" content="noindex"');
     }
     expect(await (await request.get('/robots.txt')).text()).toBe('User-agent: *\nDisallow: /\n');
+    // The local test server does not apply Cloudflare's _headers file, so check the file the build wrote.
+    // The production variants of these rules are covered by src/config/deploy.test.ts.
+    const headers = readFileSync(new URL('../../dist/_headers', import.meta.url), 'utf8');
+    expect(headers).toMatch(/^\/\*\n(?:  .+\n)*  X-Robots-Tag: noindex\n/);
+    expect(headers).toContain('https://:worker.:account.workers.dev/*\n  X-Robots-Tag: noindex\n');
+  });
+
+  test('the printed attribution line is only on calculator pages', async ({ request }) => {
+    for (const path of TOOL_PATHS) {
+      expect(await (await request.get(path)).text(), path).toContain('print-footer');
+    }
+    for (const path of SUPPORT_PATHS) {
+      expect(await (await request.get(path)).text(), path).not.toContain('print-footer');
+    }
   });
 
   test('unknown addresses return a real 404 with a useful page', async ({ page }) => {
@@ -108,7 +123,7 @@ test.describe('crawling controls', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   });
 
-  test('a path without its trailing slash redirects to the canonical form', async ({ request }) => {
+  test('the local test server redirects a path without its trailing slash, as Cloudflare does in production', async ({ request }) => {
     const response = await request.get('/work-hours-calculator', { maxRedirects: 0 });
     expect(response.status()).toBe(308);
     expect(response.headers().location).toBe('/work-hours-calculator/');
@@ -130,6 +145,20 @@ test.describe('without JavaScript', () => {
     }
     await page.goto('/how-calculations-work/');
     await expect(page.getByRole('heading', { name: 'Daylight saving time and time zones' })).toBeVisible();
+  });
+
+  test('pressing Enter in a form before the calculator is running keeps the entry and the address', async ({ page }) => {
+    // The same thing happens on a slow connection before the script has loaded.
+    for (const path of TOOL_PATHS) {
+      await page.goto(path);
+      const input = page.locator('form input[type="text"]').first();
+      await input.fill('930');
+      await input.press('Enter');
+      await page.locator('form button[type="submit"]').first().click();
+      expect(new URL(page.url()).search, path).toBe('');
+      expect(new URL(page.url()).pathname, path).toBe(path);
+      await expect(input).toHaveValue('930');
+    }
   });
 });
 

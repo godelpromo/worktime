@@ -32,7 +32,7 @@ test('AM or PM is required in 12-hour entry and is never assumed', async ({ page
   await typeTime(page, 'End time', '5:30');
   await calculateButton(page).click();
 
-  const summary = page.getByRole('alert');
+  const summary = page.getByTestId('error-summary');
   await expect(summary).toBeFocused();
   await expect(summary).toContainText('Check 2 fields');
   await expect(summary.getByRole('link', { name: 'Choose AM or PM.' })).toHaveCount(2);
@@ -50,7 +50,7 @@ test('09:00-08:00 without the next-day option is a validation error that keeps t
   await typeTime(page, 'End time', '08:00');
   await calculateButton(page).click();
 
-  await expect(page.getByRole('alert')).toContainText('The end time is earlier than the start time');
+  await expect(page.getByTestId('error-summary')).toContainText('The end time is earlier than the start time');
   const end = page.getByRole('textbox', { name: 'End time', exact: true });
   await expect(end).toHaveAttribute('aria-invalid', 'true');
   await expect(end).toHaveValue('08:00');
@@ -85,7 +85,7 @@ test('a 60-minute shift with 90 minutes of breaks is a validation error', async 
   await page.getByLabel('Unpaid break 2 (minutes)').fill('45');
   await calculateButton(page).click();
 
-  await expect(page.getByRole('alert')).toContainText('Unpaid breaks cannot be longer than the shift itself.');
+  await expect(page.getByTestId('error-summary')).toContainText('Unpaid breaks cannot be longer than the shift itself.');
   await expect(page.getByTestId('result')).toHaveCount(0);
 });
 
@@ -125,7 +125,7 @@ test('after a result, invalid input removes it instead of leaving a stale total'
   await expect(page.getByTestId('result-stale')).toBeVisible();
 
   await calculateButton(page).click();
-  await expect(page.getByRole('alert')).toContainText('Enter a time such as 9:30.');
+  await expect(page.getByTestId('error-summary')).toContainText('Enter a time such as 9:30.');
 });
 
 test.describe('pasted and invalid values', () => {
@@ -136,7 +136,7 @@ test.describe('pasted and invalid values', () => {
       await start.fill(value);
       await typeTime(page, 'End time', '17:00');
       await calculateButton(page).click();
-      await expect(page.getByRole('alert')).toBeVisible();
+      await expect(page.getByTestId('error-summary')).toBeVisible();
       await expect(start).toHaveAttribute('aria-invalid', 'true');
       await expect(start).toHaveValue(value.slice(0, 12));
       await expect(page.getByTestId('result')).toHaveCount(0);
@@ -212,11 +212,11 @@ test('the whole flow works with the keyboard alone and results are announced onc
   await page.keyboard.press('Enter');
 
   await expect(page.getByTestId('net-duration')).toHaveText('8:30');
-  const status = page.locator('[role="status"][aria-live="polite"]').first();
-  await expect(status).toHaveText(/Net hours 8:30, or 8\.50 decimal hours\./);
+  const status = page.getByTestId('announcer');
+  await expect(status.filter({ hasText: /Net hours 8:30, or 8\.50 decimal hours\./ })).toHaveCount(1);
 
   // Live edits are not announced on every keystroke.
   await page.getByLabel('Unpaid break (minutes)').fill('30');
   await expect(page.getByTestId('net-duration')).toHaveText('8:00');
-  await expect(status).toHaveText('');
+  await expect(status).toHaveText(['', '']);
 });

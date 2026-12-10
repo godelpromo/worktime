@@ -41,7 +41,7 @@ Everything is added in whole minutes. If the sum passes midnight, the result sho
 
 ## Limits and assumptions
 
-- The target working time can be up to 24 hours.
+- The target working time can be up to 24 hours, and planned unpaid breaks up to 24 hours in total.
 - Breaks are the unpaid ones you plan to take. If you take a longer or shorter break, the clock-out time moves by the same amount.
 - Times are plain clock arithmetic using 24-hour days. Daylight-saving changes and time zones are not taken into account.
 - The result is arithmetic, not permission. Your schedule and your employer's rules decide when you may leave.

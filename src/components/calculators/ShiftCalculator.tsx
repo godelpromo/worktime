@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useMemo, useState, type FormEvent } from 'react';
 import { describeShift } from '../../lib/forms/describe';
 import { evaluateShiftForm, type ShiftFormInput } from '../../lib/forms/shiftForm';
 import { formatClock, formatDuration, type DecimalPlaces } from '../../lib/time/format';
@@ -90,7 +90,7 @@ export default function ShiftCalculator({ variant }: Props) {
       <h2 id={`${prefix}-title`} className="no-print">
         {variant === 'overnight' ? 'Enter the overnight shift' : 'Enter your shift'}
       </h2>
-      <form className="no-print" onSubmit={onSubmit} noValidate>
+      <form className="no-print" method="dialog" onSubmit={onSubmit} noValidate>
         <div className="settings-row">
           <ModeToggle id={prefix} mode={mode} onChange={setMode} />
         </div>
@@ -137,7 +137,12 @@ export default function ShiftCalculator({ variant }: Props) {
         {variant === 'overnight' && (
           <div className="field" style={{ maxWidth: '16rem' }}>
             <label htmlFor={`${prefix}-start-day`}>Start day (optional)</label>
-            <select id={`${prefix}-start-day`} value={startDay} onChange={(event) => setStartDay(event.target.value)}>
+            <select
+              id={`${prefix}-start-day`}
+              value={startDay}
+              aria-describedby={`${prefix}-start-day-hint`}
+              onChange={(event) => setStartDay(event.target.value)}
+            >
               <option value="">Not set</option>
               {WEEKDAYS.map((day, index) => (
                 <option key={day} value={index}>
@@ -145,7 +150,9 @@ export default function ShiftCalculator({ variant }: Props) {
                 </option>
               ))}
             </select>
-            <p className="hint">Only used to label the start and end days in the result.</p>
+            <p className="hint" id={`${prefix}-start-day-hint`}>
+              Only used to label the start and end days in the result.
+            </p>
           </div>
         )}
 
@@ -161,7 +168,7 @@ export default function ShiftCalculator({ variant }: Props) {
         </div>
       </form>
 
-      <Announcer message={calc.announcement} />
+      <Announcer announcement={calc.announcement} />
 
       {calc.status === 'ok' && calc.value && description && dayLabels ? (
         <div className="result" data-testid="result">
@@ -189,10 +196,10 @@ export default function ShiftCalculator({ variant }: Props) {
               </>
             )}
             {description.rows.map((row) => (
-              <div key={row.label} style={{ display: 'contents' }}>
+              <Fragment key={row.label}>
                 <dt>{row.label}</dt>
                 <dd data-testid={`row-${row.label.toLowerCase().replace(/\s+/g, '-')}`}>{row.value}</dd>
-              </div>
+              </Fragment>
             ))}
             {variant === 'overnight' && calc.value.shift.endDayOffset === 1 && (
               <>

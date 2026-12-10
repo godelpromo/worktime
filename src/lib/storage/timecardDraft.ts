@@ -21,6 +21,7 @@ export interface TimecardDraft {
   version: typeof DRAFT_VERSION;
   /** ISO timestamp of the save, shown when the draft is restored. */
   savedAt: string;
+  /** A valid YYYY-MM-DD period start, or blank while no valid date is entered. */
   periodStart: string;
   mode: TimeMode;
   name: string;
@@ -75,7 +76,9 @@ function readRow(value: unknown): TimecardRowInput | null {
 function readDraft(value: unknown): TimecardDraft | null {
   if (!isRecord(value)) return null;
   if (!shortString(value.savedAt, 40) || !shortString(value.name, MAX_NAME_LENGTH)) return null;
-  if (typeof value.periodStart !== 'string' || !isValidPeriodStart(value.periodStart)) return null;
+  if (value.version !== DRAFT_VERSION) return null;
+  // A blank start date is a valid draft: the person may have cleared the date and kept typing.
+  if (value.periodStart !== '' && (typeof value.periodStart !== 'string' || !isValidPeriodStart(value.periodStart))) return null;
   if (value.mode !== '12h' && value.mode !== '24h') return null;
   if (!Array.isArray(value.rows) || value.rows.length !== TIMECARD_DAYS) return null;
   const rows: TimecardRowInput[] = [];
@@ -109,10 +112,16 @@ export function loadDraft(storage: StorageLike | null): LoadResult {
   return draft ? { status: 'found', draft } : { status: 'corrupt' };
 }
 
-export function saveDraft(storage: StorageLike | null, draft: TimecardDraft): { status: 'saved' | 'unavailable' } {
+/**
+ * Saves the draft. A draft that `loadDraft` would refuse is not written (`invalid`), so
+ * a saved timesheet can always be read back.
+ */
+export function saveDraft(storage: StorageLike | null, draft: TimecardDraft): { status: 'saved' | 'invalid' | 'unavailable' } {
   if (!storage) return { status: 'unavailable' };
+  const checked = readDraft(draft);
+  if (!checked) return { status: 'invalid' };
   try {
-    storage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    storage.setItem(DRAFT_KEY, JSON.stringify(checked));
     return { status: 'saved' };
   } catch {
     return { status: 'unavailable' };

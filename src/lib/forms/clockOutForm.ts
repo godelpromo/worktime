@@ -42,7 +42,8 @@ export function evaluateClockOutForm(form: ClockOutFormInput, mode: TimeMode): E
     breakMinutes: breaks.minutes,
   });
   if (!clockOut.ok) {
-    const field = clockOut.error.code === 'TOO_MANY_BREAKS' && breaks.firstFilledId ? `break:${breaks.firstFilledId}` : 'target';
+    const aboutBreaks = clockOut.error.code === 'TOO_MANY_BREAKS' || clockOut.error.code === 'BREAKS_TOO_LONG';
+    const field = aboutBreaks && breaks.firstFilledId ? `break:${breaks.firstFilledId}` : 'target';
     return { ok: false, errors: [fieldError(field, clockOut.error)] };
   }
   return {

@@ -45,9 +45,15 @@ test('no findings with work-hours errors, and each error is tied to its field', 
   await page.getByRole('textbox', { name: 'Start time', exact: true }).fill('25:00');
   await page.getByLabel('Unpaid break (minutes)').fill('abc');
   await calculateButton(page).click();
-  const summary = page.getByRole('alert');
+  const summary = page.getByTestId('error-summary');
   await expect(summary).toBeFocused();
   await expectNoViolations(page, 'work-hours errors');
+  // Focus reads the summary once: it has a name and a description, and is not a live region
+  // that would be read again each time a correction changes it.
+  await expect(summary).toHaveRole('group');
+  await expect(summary).toHaveAccessibleName(/^Check \d+ fields$/);
+  await expect(summary).toHaveAccessibleDescription(/Enter an end time\./);
+  await expect(page.locator('[role="alert"], [aria-live="assertive"]')).toHaveCount(0);
 
   const start = page.getByRole('textbox', { name: 'Start time', exact: true });
   await expect(start).toHaveAttribute('aria-invalid', 'true');
@@ -81,7 +87,7 @@ test('no findings on the overnight, clock-out, converter and duration tools with
   const toTime = page.getByRole('region', { name: 'Decimal hours to hours and minutes' });
   await toTime.getByLabel('Decimal hours').fill('1,5');
   await toTime.getByRole('button', { name: 'Convert to h:mm' }).click();
-  await expect(toTime.getByRole('alert')).toBeVisible();
+  await expect(toTime.getByTestId('error-summary')).toBeVisible();
   await expectNoViolations(page, 'converter result and error');
 
   await openTool(page, '/time-duration-calculator/');
@@ -90,7 +96,7 @@ test('no findings on the overnight, clock-out, converter and duration tools with
   await first.getByLabel('Minutes').fill('45');
   await page.getByRole('group', { name: 'Duration 2', exact: true }).getByLabel('Hours').fill('x');
   await calculateButton(page).click();
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByTestId('error-summary')).toBeVisible();
   await expectNoViolations(page, 'duration error');
   await page.getByRole('group', { name: 'Duration 2', exact: true }).getByLabel('Hours').fill('8');
   await calculateButton(page).click();
@@ -114,7 +120,7 @@ test('no findings on the timecard with totals, with errors, and with the reset d
   await tuesday.getByRole('textbox', { name: 'End', exact: true }).fill('17:00');
   await tuesday.getByLabel('Unpaid break').fill('abc');
   await calculateButton(page).click();
-  await expect(page.getByRole('alert')).toBeFocused();
+  await expect(page.getByTestId('error-summary')).toBeFocused();
   await expectNoViolations(page, 'timecard errors');
   await expect(tuesday.getByRole('textbox', { name: 'Start', exact: true })).toHaveAccessibleDescription(/Enter a start time/);
 
@@ -122,11 +128,20 @@ test('no findings on the timecard with totals, with errors, and with the reset d
   const dialog = page.getByRole('dialog', { name: 'Discard this timesheet?' });
   await expect(dialog).toBeVisible();
   await expectNoViolations(page, 'timecard reset dialog');
-  // The dialog traps focus and closes with Escape.
-  await expect(dialog.getByRole('button', { name: 'Discard timesheet' })).toBeFocused();
+  // Focus starts on the safe choice, so Enter straight after Reset discards nothing.
+  await expect(dialog.getByRole('button', { name: 'Keep editing' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(monday.getByRole('textbox', { name: 'Start', exact: true })).toHaveValue('09:00');
+  await expect(page.getByRole('button', { name: 'Reset' })).toBeFocused();
+
+  // Escape also closes it without discarding, and focus returns to Reset.
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(monday.getByRole('textbox', { name: 'Start', exact: true })).toHaveValue('09:00');
+  await expect(page.getByRole('button', { name: 'Reset' })).toBeFocused();
 });
 
 test('the timecard can be filled in and calculated with the keyboard alone', async ({ page, isMobile }) => {
@@ -185,4 +200,50 @@ test('interactive controls meet the 44 by 44 pixel touch target size on a phone'
     return found;
   });
   expect(small).toEqual([]);
+});
+
+test.describe('Windows High Contrast (forced colors)', () => {
+  test.use({ forcedColors: 'active' });
+
+  test('the selected AM/PM option keeps a highlight that forced colors do not remove', async ({ page }) => {
+    await openTool(page, '/work-hours-calculator/');
+    const group = page.getByRole('group', { name: 'Start time: AM or PM' });
+    await group.getByRole('radio', { name: 'PM' }).check();
+    // Forced colors replace ordinary backgrounds when the page is painted, which computed
+    // styles do not show. The selected option therefore opts out and uses system colors.
+    const style = (name: string) =>
+      group.locator('label', { hasText: name }).evaluate((element) => {
+        const computed = getComputedStyle(element);
+        return { adjust: computed.forcedColorAdjust, background: computed.backgroundColor };
+      });
+    const selected = await style('PM');
+    const other = await style('AM');
+    expect(selected.adjust).toBe('none');
+    expect(other.adjust).toBe('auto');
+    expect(selected.background).not.toBe(other.background);
+  });
+});
+
+test('removing a break at the 10-break limit keeps keyboard focus in the list', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hardware keyboard flow.');
+  await openTool(page, '/work-hours-calculator/');
+  const add = page.getByRole('button', { name: 'Add another break' });
+  for (let count = 1; count < 10; count += 1) await add.click();
+  await expect(add).toHaveCount(0);
+  await page.getByRole('button', { name: 'Remove break 10' }).click();
+  await expect(page.getByRole('button', { name: 'Add another break' })).toBeFocused();
+});
+
+test('a repeated Calculate with the same result is announced again', async ({ page }) => {
+  await openTool(page, '/work-hours-calculator/');
+  await typeTime(page, 'Start time', '9am');
+  await typeTime(page, 'End time', '5pm');
+  const regions = page.getByTestId('announcer');
+  await expect(regions).toHaveCount(2);
+  await calculateButton(page).click();
+  await expect(regions.nth(0)).toHaveText(/Net hours 8:00/);
+  await expect(regions.nth(1)).toHaveText('');
+  await calculateButton(page).click();
+  await expect(regions.nth(0)).toHaveText('');
+  await expect(regions.nth(1)).toHaveText(/Net hours 8:00/);
 });

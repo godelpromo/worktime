@@ -25,6 +25,7 @@ function TimeToDecimal() {
       <h2 id={`${TO_DECIMAL}-title`}>Hours and minutes to decimal hours</h2>
       <form
         className="no-print"
+        method="dialog"
         noValidate
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
@@ -77,7 +78,7 @@ function TimeToDecimal() {
         </div>
       </form>
 
-      <Announcer message={calc.announcement} />
+      <Announcer announcement={calc.announcement} />
 
       {calc.status === 'ok' && value ? (
         <div className="result" data-testid="to-decimal-result">
@@ -134,6 +135,7 @@ function DecimalToTime() {
       <h2 id={`${TO_TIME}-title`}>Decimal hours to hours and minutes</h2>
       <form
         className="no-print"
+        method="dialog"
         noValidate
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
@@ -169,7 +171,7 @@ function DecimalToTime() {
         </div>
       </form>
 
-      <Announcer message={calc.announcement} />
+      <Announcer announcement={calc.announcement} />
 
       {calc.status === 'ok' && value ? (
         <div className="result" data-testid="to-time-result">

@@ -77,6 +77,9 @@ export function parseClockTime(text: string, options: ClockParseOptions): Result
 
   if (options.mode === '24h') {
     if (typed) {
+      // Only blame AM/PM when the rest is a time: "pasta" also ends in a letter the suffix pattern accepts.
+      const rest = parseClockBody(body);
+      if (!rest.ok) return rest;
       return err(
         'MERIDIEM_NOT_ALLOWED',
         'invalid_time',
@@ -177,7 +180,7 @@ export function parseBreakMinutes(text: string): Result<number> {
     const parsed = parseDurationText(trimmed);
     if (!parsed.ok) {
       return parsed.error.code === 'DURATION_TOO_LARGE'
-        ? parsed
+        ? err('DURATION_TOO_LARGE', 'limit_exceeded', 'A single break cannot be longer than 24 hours.')
         : err(parsed.error.code, 'invalid_duration', 'Enter the break as minutes, such as 30, or as h:mm, such as 0:30.');
     }
     minutes = parsed.value;
@@ -226,7 +229,11 @@ export function parseDecimalHours(text: string): Result<DecimalHoursValue> {
     return err('DECIMAL_FORMAT', 'invalid_decimal', 'Enter decimal hours as a number zero or more, such as 7.75.');
   }
   const wholeText = match[1]!.replace(/^0+(?=\d)/, '') || '0';
-  const fractionText = match[2] ?? '';
+  // Zeros past the fourth place change nothing ("1.50000" from a spreadsheet), so they are dropped, not rejected.
+  let fractionText = match[2] ?? '';
+  while (fractionText.length > MAX_DECIMAL_PLACES && fractionText.endsWith('0')) {
+    fractionText = fractionText.slice(0, -1);
+  }
   if (fractionText.length > MAX_DECIMAL_PLACES) {
     return err('DECIMAL_TOO_PRECISE', 'invalid_decimal', `Enter no more than ${MAX_DECIMAL_PLACES} decimal places.`);
   }

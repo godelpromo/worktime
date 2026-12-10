@@ -1,6 +1,6 @@
 /** Clock-out arithmetic: start + target working time + unpaid breaks. */
 
-import { MAX_TARGET_WORK_MINUTES, MINUTES_PER_DAY } from './limits';
+import { MAX_PLANNED_BREAK_MINUTES, MAX_TARGET_WORK_MINUTES, MINUTES_PER_DAY } from './limits';
 import { err, ok, type Result } from './result';
 import { isClockMinutes, totalBreaks } from './shift';
 
@@ -15,7 +15,7 @@ export interface ClockOutInput {
 export interface ClockOutResult {
   /** Clock-out time, in minutes after midnight on the end day. */
   endMinutesOfDay: number;
-  /** Whole days after the start day: 0 same day, 1 next day, 2 two days later. */
+  /** Whole days after the start day: 0 same day, 1 next day, 2 two days later (the most the limits allow). */
   endDayOffset: number;
   /** Total of the unpaid breaks. */
   breakMinutes: number;
@@ -36,6 +36,9 @@ export function calculateClockOut(input: ClockOutInput): Result<ClockOutResult> 
   }
   const breaks = totalBreaks(input.breakMinutes);
   if (!breaks.ok) return breaks;
+  if (breaks.value > MAX_PLANNED_BREAK_MINUTES) {
+    return err('BREAKS_TOO_LONG', 'limit_exceeded', 'Planned unpaid breaks are limited to 24 hours in total.');
+  }
   const elapsedMinutes = targetWorkMinutes + breaks.value;
   const end = startMinutes + elapsedMinutes;
   return ok({

@@ -21,6 +21,7 @@ export default function DurationCalculator() {
   const nextId = useRef(2);
   const focusRow = useRef<string | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
+  const focusAddButton = useRef(false);
 
   const calc = useCalculation({
     tool: 'duration',
@@ -31,10 +32,16 @@ export default function DurationCalculator() {
 
   const description = useMemo(() => (calc.value ? describeDuration(calc.value, { places }) : null), [calc.value, places]);
 
+  // Focus moves after the rows have re-rendered. After Remove it goes to the Add button,
+  // which is disabled (and so cannot take focus) until the list is below its limit.
   useEffect(() => {
     if (focusRow.current) {
       document.getElementById(`${fieldId(PREFIX, `row:${focusRow.current}`)}-hours`)?.focus();
       focusRow.current = null;
+    }
+    if (focusAddButton.current) {
+      focusAddButton.current = false;
+      addButton.current?.focus();
     }
   }, [rows]);
 
@@ -67,7 +74,7 @@ export default function DurationCalculator() {
       <h2 id={`${PREFIX}-title`} className="no-print">
         Enter durations to add or subtract
       </h2>
-      <form className="no-print" onSubmit={onSubmit} noValidate>
+      <form className="no-print" method="dialog" onSubmit={onSubmit} noValidate>
         <p className="hint">
           These are lengths of time, not clock times, so hours can be more than 24. Leave a row blank to ignore it. Up to{' '}
           {MAX_DURATION_ENTRIES} rows.
@@ -105,8 +112,9 @@ export default function DurationCalculator() {
                             checked={row.sign === value}
                             onChange={() => update(row.id, { sign: value })}
                           />
-                          <span aria-hidden="true">{symbol}</span>
-                          <span className="visually-hidden">{name}</span>
+                          {/* The symbol is part of the accessible name, so voice-control users can say what they see. */}
+                          <span>{symbol}</span>
+                          <span className="visually-hidden"> {name}</span>
                         </label>
                       ))}
                     </div>
@@ -143,8 +151,8 @@ export default function DurationCalculator() {
                         type="button"
                         className="button button--quiet"
                         onClick={() => {
+                          focusAddButton.current = true;
                           setRows((current) => current.filter((other) => other.id !== row.id));
-                          addButton.current?.focus();
                         }}
                       >
                         Remove<span className="visually-hidden"> duration {index + 1}</span>
@@ -185,7 +193,7 @@ export default function DurationCalculator() {
         </div>
       </form>
 
-      <Announcer message={calc.announcement} />
+      <Announcer announcement={calc.announcement} />
 
       {calc.status === 'ok' && description ? (
         <div className="result" data-testid="result">

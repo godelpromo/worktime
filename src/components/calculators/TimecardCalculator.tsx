@@ -37,7 +37,7 @@ type StorageNotice =
   | { kind: 'restored'; savedAt: string }
   | { kind: 'corrupt' }
   | { kind: 'unavailable' }
-  | { kind: 'save-failed' }
+  | { kind: 'save-failed'; oldCopyRemoved: boolean }
   | { kind: 'cleared' };
 
 function blankRows(): TimecardRowInput[] {
@@ -144,11 +144,12 @@ export default function TimecardCalculator() {
   // Save whenever something changes, but only while the user has opted in.
   const draftKey = JSON.stringify([periodStart, name, rows, mode]);
   useEffect(() => {
-    if (!ready || !remember || !isValidPeriodStart(periodStart)) return;
+    if (!ready || !remember) return;
     const saved = saveDraft(storage.current, {
       version: 1,
       savedAt: new Date().toISOString(),
-      periodStart,
+      // The entries are saved even while the date is blank or invalid, so nothing typed is lost.
+      periodStart: isValidPeriodStart(periodStart) ? periodStart : '',
       mode,
       name,
       rows,
@@ -156,8 +157,12 @@ export default function TimecardCalculator() {
     if (saved.status === 'saved') {
       setHasSavedData(true);
     } else {
+      // Saving stopped working. Remove the older copy too, so a later visit cannot
+      // restore out-of-date entries as if they were current.
       setRemember(false);
-      setNotice({ kind: 'save-failed' });
+      const cleared = clearDraft(storage.current);
+      setHasSavedData(cleared.status !== 'cleared');
+      setNotice({ kind: 'save-failed', oldCopyRemoved: cleared.status === 'cleared' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, remember, ready]);
@@ -271,7 +276,7 @@ export default function TimecardCalculator() {
       <h2 id={`${PREFIX}-title`} className="no-print">
         Enter the two-week period
       </h2>
-      <form className="no-print" onSubmit={onSubmit} noValidate>
+      <form className="no-print" method="dialog" onSubmit={onSubmit} noValidate>
         {notice.kind === 'restored' && (
           <div className="saved-notice" role="status" data-testid="restored-notice">
             <p>
@@ -304,7 +309,7 @@ export default function TimecardCalculator() {
               min="1900-01-01"
               max="2200-12-18"
               aria-invalid={calc.errorFor('period-start') ? true : undefined}
-              aria-describedby={calc.errorFor('period-start') ? `${PREFIX}-period-start-error` : `${PREFIX}-period-hint`}
+              aria-describedby={`${PREFIX}-period-hint${calc.errorFor('period-start') ? ` ${PREFIX}-period-start-error` : ''}`}
               onChange={(event) => setPeriodStart(event.target.value)}
             />
             <p className="hint" id={`${PREFIX}-period-hint`}>
@@ -325,7 +330,7 @@ export default function TimecardCalculator() {
               maxLength={MAX_NAME_LENGTH}
               value={name}
               aria-describedby={`${PREFIX}-name-hint`}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => setName(event.target.value.slice(0, MAX_NAME_LENGTH))}
             />
             <p className="hint" id={`${PREFIX}-name-hint`}>
               Appears on the printout and in the CSV. Leave it blank if you prefer.
@@ -478,7 +483,10 @@ export default function TimecardCalculator() {
           </p>
           <p className="hint" role="status" data-testid="storage-status">
             {notice.kind === 'unavailable' && 'This browser is blocking local storage, so the timesheet cannot be saved here. Calculations, printing and CSV still work.'}
-            {notice.kind === 'save-failed' && 'The timesheet could not be saved in this browser, so saving was turned off. Calculations, printing and CSV still work.'}
+            {notice.kind === 'save-failed' &&
+              (notice.oldCopyRemoved
+                ? 'The timesheet could not be saved in this browser, so saving was turned off and the earlier saved copy was removed. Calculations, printing and CSV still work.'
+                : 'The timesheet could not be saved in this browser, so saving was turned off. An earlier saved copy may still be on this device. Calculations, printing and CSV still work.')}
             {notice.kind === 'cleared' && 'Saved data was removed from this device. What you see on screen is unchanged.'}
             {remember && hasSavedData && notice.kind !== 'restored' && 'Saved on this device.'}
           </p>
@@ -492,17 +500,18 @@ export default function TimecardCalculator() {
         </div>
       </form>
 
-      <Announcer message={calc.announcement} />
+      <Announcer announcement={calc.announcement} />
 
       <dialog ref={resetDialog} aria-labelledby={`${PREFIX}-reset-title`} className="no-print">
         <h2 id={`${PREFIX}-reset-title`}>Discard this timesheet?</h2>
         <p>This clears every time, break and the name. It cannot be undone.</p>
         <div className="actions">
-          <button type="button" className="button button--primary" onClick={discard}>
-            Discard timesheet
-          </button>
+          {/* The safe choice comes first, so it takes focus when the dialog opens and Enter straight after Reset discards nothing. */}
           <button type="button" className="button" onClick={() => resetDialog.current?.close()}>
             Keep editing
+          </button>
+          <button type="button" className="button button--primary" onClick={discard}>
+            Discard timesheet
           </button>
         </div>
       </dialog>

@@ -61,7 +61,7 @@ test('with next-day selected, an end later than the start is rejected as longer 
   await typeTime(page, 'Start time', '09:00');
   await typeTime(page, 'End time', '17:00');
   await calculateButton(page).click();
-  await expect(page.getByRole('alert')).toContainText('longer than 24 hours');
+  await expect(page.getByTestId('error-summary')).toContainText('longer than 24 hours');
   await expect(page.getByTestId('result')).toHaveCount(0);
 
   await page.getByLabel('Ends the next day').uncheck();
@@ -77,5 +77,5 @@ test('without next-day, an end before the start is an error rather than a guess'
   await typeTime(page, 'Start time', '22:00');
   await typeTime(page, 'End time', '06:30');
   await calculateButton(page).click();
-  await expect(page.getByRole('alert')).toContainText('The end time is earlier than the start time');
+  await expect(page.getByTestId('error-summary')).toContainText('The end time is earlier than the start time');
 });

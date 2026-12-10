@@ -1,11 +1,9 @@
 ---
-import { PUBLIC_ADSENSE_CLIENT, PUBLIC_ADS_ENABLED, PUBLIC_DEPLOY_ENV } from 'astro:env/client';
 import PlaceholderNotice from '../components/PlaceholderNotice.astro';
-import { resolveAds } from '../config/ads';
+import { currentAds as ads } from '../config/currentAds';
 import { site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const ads = resolveAds({ deployEnv: PUBLIC_DEPLOY_ENV, enabled: PUBLIC_ADS_ENABLED, client: PUBLIC_ADSENSE_CLIENT });
 const analytics = site.vendors.analytics;
 ---
 

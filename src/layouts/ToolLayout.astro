@@ -26,6 +26,7 @@ const related = entry.data.related.map(toolBySlug);
   description={entry.data.description}
   breadcrumb={[{ name: tool.name, path: toolPath(tool) }]}
   wide={wide}
+  toolPage
 >
   <h1>{entry.data.heading}</h1>
   <p class="lede no-print">{entry.data.intro}</p>

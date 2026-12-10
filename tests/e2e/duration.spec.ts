@@ -61,13 +61,13 @@ test('invalid rows are reported by number and nothing is totalled', async ({ pag
   await fillRow(page, 1, '+', '1.5', '');
   await fillRow(page, 2, '+', '2', '');
   await calculateButton(page).click();
-  await expect(page.getByRole('alert')).toContainText('Duration 1: Hours and minutes must be whole numbers, zero or more.');
+  await expect(page.getByTestId('error-summary')).toContainText('Duration 1: Hours and minutes must be whole numbers, zero or more.');
   await expect(page.getByTestId('result')).toHaveCount(0);
 });
 
 test('an empty list asks for at least one duration', async ({ page }) => {
   await calculateButton(page).click();
-  await expect(page.getByRole('alert')).toContainText('Enter at least one duration.');
+  await expect(page.getByTestId('error-summary')).toContainText('Enter at least one duration.');
 });
 
 test('Reset returns to two blank rows', async ({ page }) => {

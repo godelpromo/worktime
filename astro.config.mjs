@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, envField } from 'astro/config';
 import { loadEnv } from 'vite';
+import { headersFile, isUsableProductionOrigin } from './src/config/deploy.mjs';
 
 const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 
@@ -14,16 +15,14 @@ const isProduction = deployEnv === 'production';
 const PLACEHOLDER_SITE = 'https://example.com';
 const site = env.SITE_URL ?? PLACEHOLDER_SITE;
 
-if (isProduction && (!env.SITE_URL || new URL(site).hostname.endsWith('example.com') || !site.startsWith('https://'))) {
+if (isProduction && !isUsableProductionOrigin(env.SITE_URL)) {
   throw new Error(
-    'PUBLIC_DEPLOY_ENV=production requires SITE_URL to be the final https:// origin, so canonical URLs and the sitemap use the real domain.',
+    'PUBLIC_DEPLOY_ENV=production requires SITE_URL to be the final https:// origin (not an example, local, or workers.dev address), so canonical URLs and the sitemap use the real domain.',
   );
 }
 
 /**
- * Writes the Cloudflare static-assets `_headers` file. Non-production builds send
- * `X-Robots-Tag: noindex` on every response; production builds send it only on
- * workers.dev hostnames, so preview URLs of the production Worker stay out of search.
+ * Writes the Cloudflare static-assets `_headers` file (see src/config/deploy.mjs).
  * @returns {import('astro').AstroIntegration}
  */
 function cloudflareHeaders() {
@@ -31,22 +30,7 @@ function cloudflareHeaders() {
     name: 'cloudflare-headers',
     hooks: {
       'astro:build:done': async ({ dir }) => {
-        const lines = [
-          '/*',
-          '  X-Content-Type-Options: nosniff',
-          '  Referrer-Policy: strict-origin-when-cross-origin',
-          '  X-Frame-Options: DENY',
-          '  Permissions-Policy: geolocation=(), microphone=(), camera=()',
-          ...(isProduction ? [] : ['  X-Robots-Tag: noindex']),
-          '',
-          '/_astro/*',
-          '  Cache-Control: public, max-age=31536000, immutable',
-          '',
-          'https://:worker.:account.workers.dev/*',
-          '  X-Robots-Tag: noindex',
-          '',
-        ];
-        await writeFile(fileURLToPath(new URL('_headers', dir)), lines.join('\n'));
+        await writeFile(fileURLToPath(new URL('_headers', dir)), headersFile({ isProduction }));
       },
     },
   };
@@ -71,6 +55,7 @@ export default defineConfig({
         default: 'preview',
       }),
       PUBLIC_ADS_ENABLED: envField.boolean({ context: 'client', access: 'public', default: false }),
+      PUBLIC_ADS_CONSENT_CONFIRMED: envField.boolean({ context: 'client', access: 'public', default: false }),
       PUBLIC_ADSENSE_CLIENT: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_ADSENSE_SLOT_BELOW_TOOL: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_ADSENSE_SLOT_IN_CONTENT: envField.string({ context: 'client', access: 'public', optional: true }),

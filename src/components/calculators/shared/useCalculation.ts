@@ -29,6 +29,12 @@ interface Options<T> {
 const IDLE: State<never> = { status: 'idle', value: null, errors: [] };
 
 /**
+ * Tools that have already reported `tool_used` on this page load. Module scope, so the
+ * two converters on the decimal page count as one tool and report once per visit.
+ */
+const reportedTools = new Set<ToolId>();
+
+/**
  * Shared calculate/live-update behavior for every tool.
  *
  * The first result needs an explicit Calculate. After one success, valid edits update
@@ -39,7 +45,6 @@ export function useCalculation<T>({ tool, inputsKey, evaluate, summarize }: Opti
   const [state, setState] = useState<State<T>>(IDLE);
   const [announcement, setAnnouncement] = useState({ text: '', count: 0 });
   const live = useRef(false);
-  const usedTracked = useRef(false);
   const mounted = useRef(false);
   const focusErrors = useRef(false);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
@@ -87,8 +92,8 @@ export function useCalculation<T>({ tool, inputsKey, evaluate, summarize }: Opti
       setState({ status: 'ok', value: evaluation.value, errors: [] });
       const text = summarizeRef.current(evaluation.value);
       setAnnouncement((previous) => ({ text, count: previous.count + 1 }));
-      if (!usedTracked.current) {
-        usedTracked.current = true;
+      if (!reportedTools.has(tool)) {
+        reportedTools.add(tool);
         track('tool_used', { tool });
       }
     } else {
@@ -120,7 +125,7 @@ export function useCalculation<T>({ tool, inputsKey, evaluate, summarize }: Opti
     calculate,
     reset,
     errorSummaryRef,
-    /** Text for the polite live region. The trailing space alternates so a repeated result is announced again. */
-    announcement: announcement.text === '' ? '' : announcement.text + (announcement.count % 2 === 0 ? '' : ' '),
+    /** Text for the polite live regions, and a counter that changes on every explicit Calculate. */
+    announcement,
   };
 }

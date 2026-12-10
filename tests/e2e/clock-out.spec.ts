@@ -52,7 +52,7 @@ test('missing start, empty target and a bad break are each reported', async ({ p
   await page.getByLabel('Minutes', { exact: true }).fill('');
   await page.getByLabel('Unpaid break (minutes)').fill('-5');
   await calculateButton(page).click();
-  const summary = page.getByRole('alert');
+  const summary = page.getByTestId('error-summary');
   await expect(summary).toContainText('Check 3 fields');
   await expect(summary).toContainText('Enter a start time.');
   await expect(summary).toContainText('Enter the working time you want to reach.');
@@ -63,7 +63,7 @@ test('a target above 24 hours is rejected', async ({ page }) => {
   await typeTime(page, 'Start time', '8:00am');
   await page.getByLabel('Hours').fill('25');
   await calculateButton(page).click();
-  await expect(page.getByRole('alert')).toContainText('limited to 24 hours');
+  await expect(page.getByTestId('error-summary')).toContainText('limited to 24 hours');
 });
 
 test('Reset restores the default 8:00 target', async ({ page }) => {

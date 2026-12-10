@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-import { PUBLIC_ADSENSE_CLIENT, PUBLIC_ADSENSE_SLOT_BELOW_TOOL, PUBLIC_ADSENSE_SLOT_IN_CONTENT, PUBLIC_ADS_ENABLED, PUBLIC_DEPLOY_ENV } from 'astro:env/client';
-import { resolveAds } from '../config/ads';
+import { PUBLIC_DEPLOY_ENV } from 'astro:env/client';
+import { currentAds as ads } from '../config/currentAds';
 import { assertReadyForProduction, site } from '../config/site';
 import { toolPath, tools } from '../config/tools';
 
@@ -22,20 +22,17 @@ interface Props {
   wide?: boolean;
   /** Omit the canonical link (404). */
   noCanonical?: boolean;
+  /** Calculator pages only: load the ad script (when ads are on) and add the printed attribution line. */
+  toolPage?: boolean;
 }
 
-const { title, description, breadcrumb = [], noindex = false, wide = false, noCanonical = false } = Astro.props;
+const { title, description, breadcrumb = [], noindex = false, wide = false, noCanonical = false, toolPage = false } = Astro.props;
 
 const isProduction = PUBLIC_DEPLOY_ENV === 'production';
 if (isProduction) assertReadyForProduction();
 
-const ads = resolveAds({
-  deployEnv: PUBLIC_DEPLOY_ENV,
-  enabled: PUBLIC_ADS_ENABLED,
-  client: PUBLIC_ADSENSE_CLIENT,
-  slotBelowTool: PUBLIC_ADSENSE_SLOT_BELOW_TOOL,
-  slotInContent: PUBLIC_ADSENSE_SLOT_IN_CONTENT,
-});
+// Only pages with reserved ad slots load the ad script; policy, error and index pages never do.
+const adScriptClient = toolPage && ads.active ? ads.client : null;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const fullTitle = Astro.url.pathname === '/' ? `${site.name}: ${title}` : `${title} | ${site.name}`;
@@ -74,10 +71,10 @@ const breadcrumbJsonLd =
     <link rel="sitemap" href="/sitemap-index.xml" />
     {breadcrumbJsonLd && <script type="application/ld+json" set:html={breadcrumbJsonLd} />}
     {
-      ads.active && ads.client && (
+      adScriptClient && (
         <script
           async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads.client}`}
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adScriptClient}`}
           crossorigin="anonymous"
         />
       )
@@ -117,10 +114,14 @@ const breadcrumbJsonLd =
           )
         }
         <slot />
-        <p class="print-only print-footer">
-          Calculated with {site.name}{!noCanonical && ` (${canonical})`}. Times are plain clock differences using 24-hour
-          days, with no daylight-saving or time-zone adjustment. Check the figures before relying on them.
-        </p>
+        {
+          toolPage && (
+            <p class="print-only print-footer">
+              Calculated with {site.name}{!noCanonical && ` (${canonical})`}. Times are plain clock differences using
+              24-hour days, with no daylight-saving or time-zone adjustment. Check the figures before relying on them.
+            </p>
+          )
+        }
       </div>
     </main>
 

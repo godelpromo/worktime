@@ -54,7 +54,7 @@ test.describe('invalid decimal input', () => {
       const form = page.getByRole('region', { name: 'Decimal hours to hours and minutes' });
       await form.getByLabel('Decimal hours').fill(value);
       await form.getByRole('button', { name: 'Convert to h:mm' }).click();
-      await expect(form.getByRole('alert')).toContainText(message);
+      await expect(form.getByTestId('error-summary')).toContainText(message);
       await expect(form.getByLabel('Decimal hours')).toHaveValue(value);
       await expect(page.getByTestId('to-time-result')).toHaveCount(0);
     });
@@ -68,8 +68,8 @@ test('the two converters keep separate results and errors', async ({ page }) => 
   await toDecimal.getByRole('button', { name: 'Convert to decimal' }).click();
   await toTime.getByRole('button', { name: 'Convert to h:mm' }).click();
   await expect(page.getByTestId('decimal-2')).toHaveText('0.75');
-  await expect(toTime.getByRole('alert')).toContainText('Enter decimal hours.');
-  await expect(toDecimal.getByRole('alert')).toHaveCount(0);
+  await expect(toTime.getByTestId('error-summary')).toContainText('Enter decimal hours.');
+  await expect(toDecimal.getByTestId('error-summary')).toHaveCount(0);
 });
 
 test('the reference table is in the HTML and agrees with the converter', async ({ page }) => {

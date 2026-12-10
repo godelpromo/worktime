@@ -468,6 +468,20 @@ input[type='radio'] {
   box-shadow: inset 0 0 0 5px #fff;
 }
 
+/* Windows High Contrast replaces backgrounds, so the selected option needs its own system colors. */
+@media (forced-colors: active) {
+  .segmented label:has(input:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .segmented label:has(input:focus-visible) {
+    outline: 3px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
 .segmented[data-invalid='true'] {
   border-color: var(--color-error);
   border-width: 2px;

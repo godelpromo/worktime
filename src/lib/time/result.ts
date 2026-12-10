@@ -53,6 +53,7 @@ export type ErrorCode =
   | 'BREAK_INVALID'
   | 'BREAK_EXCEEDS_SHIFT'
   | 'TOO_MANY_BREAKS'
+  | 'BREAKS_TOO_LONG'
   | 'TARGET_TOO_LONG'
   | 'NO_ENTRIES'
   | 'TOO_MANY_ENTRIES'

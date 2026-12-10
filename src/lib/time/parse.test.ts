@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatDuration } from './format';
 import {
   parseBreakMinutes,
   parseClockTime,
@@ -243,6 +244,24 @@ describe('parseDecimalHours', () => {
 
   it('rejects more than four decimal places', () => {
     expect(errCode(parseDecimalHours('0.33333'))).toBe('DECIMAL_TOO_PRECISE');
+    expect(errCode(parseDecimalHours('1.00001'))).toBe('DECIMAL_TOO_PRECISE');
+  });
+
+  it('accepts extra trailing zeros, which spreadsheets add and which change nothing', () => {
+    expect(okValue(parseDecimalHours('1.50000'))).toMatchObject({ minutes: 90, rounded: false, normalized: '1.5000' });
+    expect(okValue(parseDecimalHours('7.500000')).minutes).toBe(450);
+    expect(okValue(parseDecimalHours('0.333300'))).toMatchObject({ minutes: 20, rounded: true, normalized: '0.3333' });
+    expect(okValue(parseDecimalHours('2.000000'))).toMatchObject({ minutes: 120, normalized: '2.0000' });
+  });
+
+  it('reads 1.25 as 1:15 exactly and 0.3333 as about 0:20', () => {
+    const exact = okValue(parseDecimalHours('1.25'));
+    expect(formatDuration(exact.minutes)).toBe('1:15');
+    expect(exact.rounded).toBe(false);
+    const rounded = okValue(parseDecimalHours('0.3333'));
+    expect(formatDuration(rounded.minutes)).toBe('0:20');
+    expect(rounded.rounded).toBe(true);
+    expect(rounded.exactMinutes).toBe('19.998');
   });
 
   it('rejects comma decimals with a specific code rather than guessing the locale', () => {
@@ -261,5 +280,21 @@ describe('parseDecimalHours', () => {
     expect(okValue(parseDecimalHours('9999')).minutes).toBe(599_940);
     expect(errCode(parseDecimalHours('9999.0001'))).toBe('DECIMAL_TOO_LARGE');
     expect(errCode(parseDecimalHours('123456789012345678901234567890'))).toBe('DECIMAL_TOO_LARGE');
+  });
+});
+
+describe('error messages name the real problem', () => {
+  it('in 24-hour entry, blames AM/PM only when the rest is a time', () => {
+    expect(errCode(parseClockTime('5pm', { mode: '24h' }))).toBe('MERIDIEM_NOT_ALLOWED');
+    expect(errCode(parseClockTime('17:30 PM', { mode: '24h' }))).toBe('MERIDIEM_NOT_ALLOWED');
+    for (const junk of ['pasta', 'asap', 'ap', 'a', 'pm']) {
+      expect(errCode(parseClockTime(junk, { mode: '24h' })), junk).toBe('TIME_FORMAT');
+    }
+  });
+
+  it('a break typed as h:mm above the limit gets the break message, not the duration one', () => {
+    const result = parseBreakMinutes('10000:00');
+    expect(errCode(result)).toBe('DURATION_TOO_LARGE');
+    if (!result.ok) expect(result.error.message).toBe('A single break cannot be longer than 24 hours.');
   });
 });

@@ -57,7 +57,7 @@ test('using the single-shift tools sends nothing: no third-party requests, no in
   // Validation errors are not reported anywhere either.
   await toTime.getByLabel('Decimal hours').fill('Zebra Quartz');
   await toTime.getByRole('button', { name: 'Convert to h:mm' }).click();
-  await expect(toTime.getByRole('alert')).toBeVisible();
+  await expect(toTime.getByTestId('error-summary')).toBeVisible();
 
   assertNoInputsLeaked(requests, baseURL!);
   expect(await context.cookies()).toEqual([]);
@@ -104,15 +104,21 @@ test('no advertising or analytics code is present while the ad flag is off', asy
   }
 });
 
-test('the tools keep working when third-party hosts are blocked', async ({ page }) => {
-  // Stands in for an ad blocker or a blocked consent/ad script: only this origin is reachable.
+test('the tools need nothing from any other host', async ({ page }) => {
+  // Every request to another host is refused and counted. This build has no ads or
+  // analytics, so there should be none, and the calculator must work regardless.
+  const blocked: string[] = [];
   await page.route(
     (url) => url.hostname !== 'localhost',
-    (route) => route.abort(),
+    (route) => {
+      blocked.push(route.request().url());
+      return route.abort();
+    },
   );
   await openTool(page, '/work-hours-calculator/');
   await typeTime(page, 'Start time', '9am');
   await typeTime(page, 'End time', '5pm');
   await calculateButton(page).click();
   await expect(page.getByTestId('net-duration')).toHaveText('8:00');
+  expect(blocked).toEqual([]);
 });

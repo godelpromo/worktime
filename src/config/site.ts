@@ -7,6 +7,8 @@
 export const site = {
   /** Working title. Replace with the chosen brand before launch. */
   name: 'Work-Time Toolbox',
+  /** Set to false once `name` is the final brand. While true, production builds are refused. */
+  nameIsWorkingTitle: true,
   tagline: 'Fast work-hour calculations and printable timesheets',
   description:
     'Free calculators for work hours, biweekly timecards, overnight shifts, clock-out times, decimal hours and time totals. Calculations run in your browser.',
@@ -31,7 +33,14 @@ export const site = {
   },
 } as const;
 
-const PLACEHOLDER = /\[[^\]]+\]|@example\.com$/;
+const BRACKETED = /\[[^\]]+\]/;
+/** Reserved documentation domains and top-level domains that can never receive mail. */
+const RESERVED_MAIL_DOMAIN = /@(?:[^@]*\.)?(?:example\.(?:com|org|net)|example|test|invalid|localhost)$/i;
+
+/** True for a value that is blank, still in [brackets], or an address at a reserved example domain. */
+export function isPlaceholderValue(value: string): boolean {
+  return value.trim() === '' || BRACKETED.test(value) || RESERVED_MAIL_DOMAIN.test(value.trim());
+}
 
 export function placeholderFields(): string[] {
   const entries: [string, string][] = [
@@ -40,7 +49,8 @@ export function placeholderFields(): string[] {
     ['contactEmail', site.contactEmail],
     ['policiesUpdated', site.policiesUpdated],
   ];
-  return entries.filter(([, value]) => PLACEHOLDER.test(value)).map(([key]) => key);
+  const missing = entries.filter(([, value]) => isPlaceholderValue(value)).map(([key]) => key);
+  return site.nameIsWorkingTitle ? ['name', ...missing] : missing;
 }
 
 /** Called while rendering production pages so placeholders cannot be published by accident. */

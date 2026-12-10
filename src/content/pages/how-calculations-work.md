@@ -68,6 +68,7 @@ All tools calculate nominal wall-clock differences and treat every day as 24 hou
 | One unpaid break | up to 24 hours (1,440 minutes) |
 | Breaks listed for one shift | up to 10 |
 | Clock-out target working time | up to 24 hours |
+| Clock-out planned unpaid breaks | up to 24 hours in total |
 | Rows in the add or subtract tool | up to 100 |
 | One duration | up to 9,999 hours 59 minutes |
 | Decimal hours input | up to 9,999 hours, four decimal places |

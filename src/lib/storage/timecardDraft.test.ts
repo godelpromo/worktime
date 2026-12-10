@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TIMECARD_DAYS } from '../time/limits';
 import { blankRowInput } from '../time/timecard';
-import { DRAFT_KEY, clearDraft, loadDraft, saveDraft, type StorageLike, type TimecardDraft } from './timecardDraft';
+import { DRAFT_KEY, MAX_NAME_LENGTH, clearDraft, loadDraft, saveDraft, type StorageLike, type TimecardDraft } from './timecardDraft';
 
 function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial));
@@ -74,6 +74,30 @@ describe('timecard draft storage', () => {
   it('reports an unsupported version separately so newer data is not misread', () => {
     const raw = JSON.stringify({ ...draft(), version: 2 });
     expect(loadDraft(memoryStorage({ [DRAFT_KEY]: raw }))).toEqual({ status: 'unsupported' });
+  });
+
+  it.each([
+    ['a missing version', (({ version: _version, ...rest }) => rest)(draft())],
+    ['a version stored as text', { ...draft(), version: '1' }],
+    ['a null version', { ...draft(), version: null }],
+  ])('reports a corrupt draft for %s', (_label, value) => {
+    expect(loadDraft(memoryStorage({ [DRAFT_KEY]: JSON.stringify(value) }))).toEqual({ status: 'corrupt' });
+  });
+
+  it('round-trips a draft whose start date is blank, so entries are kept while the date is being changed', () => {
+    const storage = memoryStorage();
+    expect(saveDraft(storage, draft({ periodStart: '' }))).toEqual({ status: 'saved' });
+    expect(loadDraft(storage)).toEqual({ status: 'found', draft: draft({ periodStart: '' }) });
+  });
+
+  it.each([
+    ['a name over the limit', draft({ name: 'x'.repeat(MAX_NAME_LENGTH + 1) })],
+    ['an invalid date', draft({ periodStart: '2026-02-31' })],
+    ['an oversized field', draft({ rows: draft().rows.map((r) => ({ ...r, breakText: '1'.repeat(33) })) })],
+  ])('refuses to save a draft it could not load again: %s', (_label, value) => {
+    const storage = memoryStorage();
+    expect(saveDraft(storage, value)).toEqual({ status: 'invalid' });
+    expect(storage.data.has(DRAFT_KEY)).toBe(false);
   });
 
   it('ignores unknown extra properties rather than keeping them', () => {

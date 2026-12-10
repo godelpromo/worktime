@@ -20,15 +20,16 @@ not been done.
 Supporting pages: `/`, `/how-calculations-work/`, `/about/`, `/privacy/`, `/terms/`, `/contact/`, and a 404 page.
 
 Everything is computed in the browser. Nothing a visitor types is sent anywhere, placed in a URL, or logged.
-The only storage is opt-in: the timecard's "Save on this device" box and the 12/24-hour preference, both in
-`localStorage`.
+Two things are kept in the browser's `localStorage` and nowhere else: the timecard draft, only after the
+visitor ticks "Remember this timesheet on this device", and the 12-hour or 24-hour entry choice, saved when it
+is changed.
 
 ## Stack
 
 - [Astro](https://astro.build) 7, static output. Each tool page hydrates one React island; other pages ship no JavaScript.
 - A pure TypeScript calculation engine in `src/lib/time/`. All arithmetic is in whole minutes and never uses `Date`.
 - Vitest for unit tests, Playwright with axe-core for browser and accessibility tests.
-- Cloudflare Workers static assets for hosting (`wrangler.jsonc`). No server code.
+- Cloudflare Workers static assets for hosting (`wrangler.jsonc`, with `wrangler` pinned as a dev dependency). No server code.
 
 ## Getting started
 
@@ -70,6 +71,7 @@ Build-time environment variables (see `.env.example`):
 | `SITE_URL` | `https://example.com` | Final origin, used for canonical URLs and the sitemap |
 | `PUBLIC_DEPLOY_ENV` | `preview` | `production`, `preview`, or `development` |
 | `PUBLIC_ADS_ENABLED` | `false` | Master switch for ads |
+| `PUBLIC_ADS_CONSENT_CONFIRMED` | `false` | Owner's confirmation that the consent message is set up (see Ads) |
 | `PUBLIC_ADSENSE_CLIENT` | unset | Publisher ID issued by AdSense (`ca-pub-…`) |
 | `PUBLIC_ADSENSE_SLOT_BELOW_TOOL` | unset | Ad unit ID for the slot under the tool |
 | `PUBLIC_ADSENSE_SLOT_IN_CONTENT` | unset | Ad unit ID for the slot in the page content |
@@ -81,9 +83,11 @@ Any build that is not `production` adds `noindex` to every page and response, di
 
 A production build fails on purpose until these are done:
 
-1. **Fill in the placeholders** in `src/config/site.ts`: site name, operator name and location, contact
-   email, and the date the policies were reviewed. Pages that show a placeholder carry a visible notice.
+1. **Fill in the placeholders** in `src/config/site.ts`: operator name and location, contact email, and the
+   date the policies were reviewed. Set the final site name and change `nameIsWorkingTitle` to `false`. Pages
+   that show a placeholder carry a visible notice.
 2. **Set `SITE_URL`** to the real `https://` origin and `PUBLIC_DEPLOY_ENV=production` in the build settings.
+   Example, local, `workers.dev`, and `pages.dev` addresses are refused.
 3. **Read the Privacy and Terms pages.** They are drafts written to match what the code does. They are not
    legal advice and need the owner's review.
 
@@ -95,9 +99,12 @@ Also still open from the plan:
 ## Deploying (owner step)
 
 ```sh
-SITE_URL=https://your-domain.example PUBLIC_DEPLOY_ENV=production npm run build
+SITE_URL=https://<your domain> PUBLIC_DEPLOY_ENV=production npm run build
 npx wrangler deploy
 ```
+
+`npx wrangler` uses the version pinned in `package.json`. `npx wrangler deploy --dry-run` checks the
+configuration without publishing anything.
 
 `wrangler.jsonc` serves `dist/` with a real 404 page and trailing-slash redirects. The build writes
 `dist/_headers` with security headers, long-lived caching for hashed assets, and `noindex` on
@@ -111,17 +118,24 @@ discarding old drafts.
 ## Ads
 
 Ads are off. `src/config/ads.ts` turns them on only when all of these are true: the build is `production`,
-`PUBLIC_ADS_ENABLED=true`, and `PUBLIC_ADSENSE_CLIENT` is a real publisher ID. Each slot also needs its own
-ad unit ID. No publisher ID is committed and none should be invented.
+`PUBLIC_ADS_ENABLED=true`, `PUBLIC_ADS_CONSENT_CONFIRMED=true`, `PUBLIC_ADSENSE_CLIENT` is a real publisher
+ID, and at least one slot has its ad unit ID. No publisher ID is committed and none should be invented;
+sample IDs from documentation are rejected.
 
 When the AdSense account is approved:
 
-1. Set the three AdSense variables in the production build settings.
-2. Add `public/ads.txt` with the exact line AdSense issues. Do not add it earlier.
-3. Set up a Google-certified consent management platform before serving ads to visitors in the EEA, the UK,
-   or Switzerland, and update the Privacy page (the ads section appears automatically when ads are on).
+1. Set up a Google-certified consent message for visitors in the EEA, the UK, and Switzerland (AdSense has
+   one under Privacy & messaging) and check how it behaves when consent is accepted, declined, and blocked.
+   Only then set `PUBLIC_ADS_CONSENT_CONFIRMED=true`. The Privacy page's advertising section, which says
+   those visitors are asked for consent, appears when ads turn on.
+2. Keep **Auto ads off** in the AdSense account. The site reserves two slots, below the tool and in the page
+   content. Auto ads could place ads between a form and its result, which the plan rules out.
+3. Set the AdSense variables in the production build settings.
+4. Add `public/ads.txt` with the exact line AdSense issues. Do not add it earlier.
 
-Slots sit below the tool and in the page content, never between a form and its result, and are hidden in print.
+The ad script loads only on calculator pages, never on the policy, contact, home, or 404 pages. Slots are
+hidden in print. The ads-on markup has unit tests for its rules but has not been run against a live AdSense
+account.
 
 ## Analytics
 
@@ -133,13 +147,19 @@ Times, dates, names, and totals cannot be included. To add a vendor, register a 
 ## What has been tested
 
 - Unit tests cover every case in the plan's Section 4 table, plus invariants, pasted and malformed input,
-  CSV escaping, local-save failure modes, the analytics allow-list, the ads flag, and the worked examples
-  in the page content.
+  CSV escaping, local-save failure modes, the analytics allow-list, the ads flag, the production guards and
+  `_headers` and `robots.txt` rules, and the worked examples in the page content.
 - Browser tests run each tool end to end on desktop Chromium and a phone-sized Chromium viewport, including
   keyboard use, error handling, print to one page on Letter and A4, CSV download, local save and restore,
   blocked or corrupted storage, time zones, no-JavaScript pages, and that no input leaves the page.
 - axe-core scans every page and the result, error, and dialog states against WCAG 2.2 A and AA rules.
 - Each tool route stays under 150 KB of compressed first-party JavaScript.
 
-Not yet tested: Firefox, Safari, real iOS and Android devices, and screen readers. Automated accessibility
-scans do not replace a manual check with VoiceOver, NVDA, or TalkBack.
+Not yet tested: Firefox, Safari, real iOS and Android devices, screen readers, and Windows High Contrast
+on a real machine. A production build has not been run end to end, because it is refused until the
+placeholders are filled in. Automated accessibility scans do not replace a manual check with VoiceOver,
+NVDA, or TalkBack.
+
+`npm audit` reports four moderate advisories in `css-what`, which Astro pulls in through `svgo` at build
+time. Nothing from that chain ships to visitors. The fix npm offers is a downgrade to Astro 5, so it is
+left for an upstream release.

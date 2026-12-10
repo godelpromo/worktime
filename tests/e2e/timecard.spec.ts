@@ -88,7 +88,7 @@ test.describe('calculation', () => {
     await day(page, 1).getByRole('textbox', { name: 'End', exact: true }).fill('17:00');
     await calculateButton(page).click();
 
-    const summary = page.getByRole('alert');
+    const summary = page.getByTestId('error-summary');
     await expect(summary).toBeFocused();
     await expect(summary).toContainText('Tue, Dec 15, 2026: Enter a start time, or clear the rest of this day.');
     await expect(day(page, 1).getByRole('textbox', { name: 'Start', exact: true })).toHaveAttribute('aria-invalid', 'true');
@@ -109,7 +109,7 @@ test.describe('calculation', () => {
     await switchTo24Hour(page);
     await fillDay(page, 4, '22:00', '06:30', '30');
     await calculateButton(page).click();
-    await expect(page.getByRole('alert')).toContainText('Fri, Dec 18, 2026: The end time is earlier than the start time');
+    await expect(page.getByTestId('error-summary')).toContainText('Fri, Dec 18, 2026: The end time is earlier than the start time');
 
     await day(page, 4).getByLabel('Next day').check();
     await calculateButton(page).click();
@@ -152,7 +152,7 @@ test.describe('calculation', () => {
     await page.getByLabel('Period start date').fill('');
     await expect(page.getByTestId('date-0')).toHaveText('Day 1');
     await calculateButton(page).click();
-    await expect(page.getByRole('alert')).toContainText('Period start: Choose a valid period start date.');
+    await expect(page.getByTestId('error-summary')).toContainText('Period start: Choose a valid period start date.');
   });
 
   test('the layout does not scroll sideways for data entry', async ({ page }) => {
@@ -259,10 +259,11 @@ test.describe('CSV and print', () => {
       downloads += 1;
     });
     await page.getByRole('button', { name: 'Download CSV' }).click();
-    await expect(page.getByRole('alert')).toContainText('Enter an end time');
+    await expect(page.getByTestId('error-summary')).toContainText('Enter an end time');
     await page.getByRole('button', { name: 'Print or save as PDF' }).click();
-    await expect(page.getByRole('alert')).toBeFocused();
-    await page.waitForTimeout(300);
+    await expect(page.getByTestId('error-summary')).toBeFocused();
+    // Printing is scheduled on the next animation frame, so wait two frames before checking it never ran.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(downloads).toBe(0);
     expect(await page.evaluate(() => (window as unknown as { printCalls: number }).printCalls)).toBe(0);
   });
@@ -298,20 +299,16 @@ test.describe('CSV and print', () => {
     await expect(page.getByText(/Calculated with Work-Time Toolbox/)).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-    // Navigation, controls, explanatory copy and ad placements are not printed.
+    // Navigation, controls and explanatory copy are not printed.
     await expect(page.getByRole('banner')).toBeHidden();
     await expect(page.getByRole('contentinfo')).toBeHidden();
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Calculate', exact: true })).toBeHidden();
     await expect(page.getByRole('heading', { name: 'How to use it' })).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Related tools' })).toBeHidden();
-    await expect(page.locator('.ad-slot')).toHaveCount(0);
   });
 
-  for (const [format, width, height] of [
-    ['Letter', 816, 1056],
-    ['A4', 794, 1123],
-  ] as const) {
+  for (const format of ['Letter', 'A4'] as const) {
     test(`a full 14-day period fits on one ${format} page`, async ({ page, browserName, isMobile }) => {
       test.skip(browserName !== 'chromium' || isMobile, 'PDF generation is only available in desktop Chromium.');
       await openTimecard(page);
@@ -323,7 +320,6 @@ test.describe('CSV and print', () => {
       const pdf = await page.pdf({ format, printBackground: false });
       const pageCount = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
       expect(pageCount).toBe(1);
-      expect(width * height).toBeGreaterThan(0);
     });
   }
 });
@@ -437,6 +433,67 @@ test.describe('saving on this device', () => {
     ]);
     expect(download.suggestedFilename()).toBe('timesheet-2026-12-14.csv');
     expect(errors).toEqual([]);
+  });
+
+  test('entries keep being saved while the start date is blank', async ({ page }) => {
+    await openTimecard(page);
+    await switchTo24Hour(page);
+    await page.getByLabel('Remember this timesheet on this device').check();
+    await page.getByLabel('Period start date').fill('');
+    // Without a date the days are labelled by number.
+    const thirdDay = page.getByRole('group', { name: 'Day 3', exact: true });
+    await thirdDay.getByRole('textbox', { name: 'Start', exact: true }).fill('08:00');
+    await thirdDay.getByRole('textbox', { name: 'End', exact: true }).fill('16:00');
+    await expect
+      .poll(() => page.evaluate((key) => JSON.parse(window.localStorage.getItem(key)!).rows[2].end.text, DRAFT_KEY))
+      .toBe('16:00');
+    expect(await page.evaluate((key) => JSON.parse(window.localStorage.getItem(key)!).periodStart, DRAFT_KEY)).toBe('');
+    await expect(page.getByTestId('storage-status')).toHaveText('Saved on this device.');
+
+    await page.reload();
+    await expect(page.getByTestId('restored-notice')).toBeVisible();
+    await expect(page.getByLabel('Period start date')).toHaveValue('');
+    await expect(page.getByTestId('date-2')).toHaveText('Day 3');
+    await expect(page.getByRole('group', { name: 'Day 3', exact: true }).getByRole('textbox', { name: 'End', exact: true })).toHaveValue('16:00');
+    // The missing date is reported when totals are asked for; nothing was lost.
+    await calculateButton(page).click();
+    await expect(page.getByTestId('error-summary')).toContainText('Period start: Choose a valid period start date.');
+  });
+
+  test('when saving stops working, the earlier copy is removed so stale entries cannot come back', async ({ page }) => {
+    await openTimecard(page);
+    await switchTo24Hour(page);
+    await fillDay(page, 0, '09:00', '17:00');
+    await page.getByLabel('Remember this timesheet on this device').check();
+    await expect(page.getByTestId('storage-status')).toHaveText('Saved on this device.');
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      };
+    });
+    await fillDay(page, 1, '10:00', '18:00');
+    await expect(page.getByTestId('storage-status')).toContainText('saving was turned off and the earlier saved copy was removed');
+    await expect(page.getByLabel('Remember this timesheet on this device')).not.toBeChecked();
+    expect(await page.evaluate((key) => window.localStorage.getItem(key), DRAFT_KEY)).toBeNull();
+
+    await page.reload();
+    await expect(page.getByTestId('restored-notice')).toHaveCount(0);
+    await expect(day(page, 0).getByRole('textbox', { name: 'Start', exact: true })).toHaveValue('');
+  });
+
+  test('Copy totals puts the period figures on the clipboard', async ({ page, context, browserName, isMobile }) => {
+    test.skip(browserName !== 'chromium' || isMobile, 'Clipboard permissions are only granted in desktop Chromium.');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openTimecard(page);
+    await switchTo24Hour(page);
+    await fillTenDays(page);
+    await calculateButton(page).click();
+    await expect(page.getByTestId('period-total')).toHaveText('75:00');
+    await page.getByRole('button', { name: 'Copy totals' }).click();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain('75:00');
+    expect(copied).toContain('75.00');
+    expect(copied).toContain('37:30');
   });
 
   test('storage that fails on write turns saving off with a message', async ({ page }) => {
