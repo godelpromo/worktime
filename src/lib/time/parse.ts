@@ -35,7 +35,7 @@ export function splitMeridiem(text: string): { body: string; meridiem: Meridiem 
   return { body: match[1]!.trim(), meridiem: match[2]!.toLowerCase() === 'a' ? 'AM' : 'PM' };
 }
 
-function parseClockBody(body: string): Result<{ hour: number; minute: number }> {
+export function parseClockBody(body: string): Result<{ hour: number; minute: number }> {
   let hourText: string;
   let minuteText: string;
   const colon = /^(\d{1,2}):(\d{2})$/.exec(body);

@@ -54,6 +54,12 @@ export function formatDecimalHours(minutes: number, places: DecimalPlaces = 2, o
   return `${sign(minutes, options)}${whole}.${fraction}`;
 }
 
+/** True when the decimal-hours text at this precision equals the minutes exactly (no rounding). */
+export function isDecimalExact(minutes: number, places: DecimalPlaces): boolean {
+  assertWholeMinutes(minutes);
+  return (Math.abs(minutes) * 10 ** places) % MINUTES_PER_HOUR === 0;
+}
+
 /** Formats minutes after midnight (0-1439) as a clock time. */
 export function formatClock(minutesOfDay: number, mode: TimeMode): string {
   if (!Number.isInteger(minutesOfDay) || minutesOfDay < 0 || minutesOfDay >= MINUTES_PER_DAY) {

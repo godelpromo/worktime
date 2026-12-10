@@ -3,6 +3,7 @@ export * from './dateOnly';
 export * from './durations';
 export * from './format';
 export * from './limits';
+export * from './normalize';
 export * from './parse';
 export * from './result';
 export * from './shift';
