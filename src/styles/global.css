@@ -1054,6 +1054,26 @@ dialog h2 {
     break-inside: avoid;
   }
 
+  /*
+   * The whole 14-day sheet has to fit on one Letter or A4 page in any font. Rows never
+   * wrap (a wrapped "6:30 AM (next day)" cell doubles the row height), and the table is
+   * set slightly smaller than the text around it.
+   */
+  .sheet-table {
+    font-size: 9pt;
+    line-height: 1.25;
+  }
+
+  .sheet-table th,
+  .sheet-table td {
+    padding: 2.5pt 4pt;
+  }
+
+  .sheet-table tbody th,
+  .sheet-table tbody td {
+    white-space: nowrap;
+  }
+
   .print-meta {
     display: flex;
     flex-wrap: wrap;

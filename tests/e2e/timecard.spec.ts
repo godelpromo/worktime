@@ -308,19 +308,31 @@ test.describe('CSV and print', () => {
     await expect(page.getByRole('heading', { name: 'Related tools' })).toBeHidden();
   });
 
+  // The widest realistic sheet: every day is an overnight shift, the name is long and four
+  // decimal places are shown. Fonts differ between devices, so wider ones are forced too.
   for (const format of ['Letter', 'A4'] as const) {
-    test(`a full 14-day period fits on one ${format} page`, async ({ page, browserName, isMobile }) => {
-      test.skip(browserName !== 'chromium' || isMobile, 'PDF generation is only available in desktop Chromium.');
-      await openTimecard(page);
-      await switchTo24Hour(page);
-      for (let index = 0; index < 14; index += 1) await fillDay(page, index, '22:00', '06:30', '30', true);
-      await page.getByLabel('Name (optional)').fill('Alexandria Montgomery-Fitzgerald');
-      await calculateButton(page).click();
-      await expect(page.getByTestId('period-total')).toHaveText('112:00');
-      const pdf = await page.pdf({ format, printBackground: false });
-      const pageCount = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-      expect(pageCount).toBe(1);
-    });
+    for (const entry of ['12-hour', '24-hour'] as const) {
+      for (const font of ['the default font', 'DejaVu Sans', 'DejaVu Serif'] as const) {
+        test(`a full 14-day period fits on one ${format} page (${entry} entry, ${font})`, async ({ page, browserName, isMobile }) => {
+          test.skip(browserName !== 'chromium' || isMobile, 'PDF generation is only available in desktop Chromium.');
+          await openTimecard(page);
+          if (entry === '24-hour') {
+            await switchTo24Hour(page);
+            for (let index = 0; index < 14; index += 1) await fillDay(page, index, '22:00', '06:30', '30', true);
+          } else {
+            for (let index = 0; index < 14; index += 1) await fillDay(page, index, '10:00pm', '6:30am', '30', true);
+          }
+          await page.getByLabel('Name (optional)').fill('Alexandria Montgomery-Fitzgerald');
+          await calculateButton(page).click();
+          await expect(page.getByTestId('period-total')).toHaveText('112:00');
+          await page.getByLabel('Show four decimal places').check();
+          if (font !== 'the default font') await page.addStyleTag({ content: `* { font-family: '${font}' !important; }` });
+          const pdf = await page.pdf({ format, printBackground: false });
+          const pageCount = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+          expect(pageCount).toBe(1);
+        });
+      }
+    }
   }
 });
 
