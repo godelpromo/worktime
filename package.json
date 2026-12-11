@@ -20,6 +20,8 @@
   "dependencies": {
     "@astrojs/react": "7.1.10",
     "@astrojs/sitemap": "3.7.7",
+    "@fontsource-variable/fraunces": "5.3.1",
+    "@fontsource-variable/work-sans": "5.3.1",
     "astro": "7.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

@@ -5,6 +5,7 @@
  */
 import { getEntry, render } from 'astro:content';
 import AdSlot from '../components/AdSlot.astro';
+import ToolIcon from '../components/ToolIcon.astro';
 import { toolBySlug, toolPath } from '../config/tools';
 import BaseLayout from './BaseLayout.astro';
 
@@ -57,6 +58,7 @@ const related = entry.data.related.map(toolBySlug);
         related.map((item) => (
           <li>
             <div class="card">
+              <ToolIcon tool={item.id} />
               <h3>
                 <a href={toolPath(item)}>{item.name}</a>
               </h3>

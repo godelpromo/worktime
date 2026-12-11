@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import textFontUrl from '@fontsource-variable/work-sans/files/work-sans-latin-wght-normal.woff2?url';
+import headingFontUrl from '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url';
 import { PUBLIC_DEPLOY_ENV } from 'astro:env/client';
 import { currentAds as ads } from '../config/currentAds';
 import { currentAnalytics } from '../config/currentAnalytics';
@@ -37,6 +39,11 @@ const adScriptClient = toolPage && ads.active ? ads.client : null;
 // The measurement script is part of the page only when this build has a Google Analytics property.
 const measured = currentAnalytics.active;
 
+// The wordmark colours the second half of the name ("Tidy"); the link text is still the plain site name.
+const brandSplit = site.name.endsWith('Tidy') ? site.name.length - 4 : site.name.length;
+const brandStart = site.name.slice(0, brandSplit);
+const brandEnd = site.name.slice(brandSplit);
+
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const fullTitle = Astro.url.pathname === '/' ? `${site.name}: ${title}` : `${title} | ${site.name}`;
 const trail: Crumb[] = [{ name: 'Home', path: '/' }, ...breadcrumb];
@@ -69,7 +76,9 @@ const breadcrumbJsonLd =
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noCanonical && <meta property="og:url" content={canonical} />}
-    <meta name="theme-color" content="#0b57a4" />
+    <meta name="theme-color" content="#123a32" />
+    <link rel="preload" href={headingFontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {breadcrumbJsonLd && <script type="application/ld+json" set:html={breadcrumbJsonLd} />}
@@ -94,7 +103,25 @@ const breadcrumbJsonLd =
     <a class="skip-link" href="#main">Skip to main content</a>
     <header class="site-header">
       <div class="container site-header__inner">
-        <a class="site-name" href="/">{site.name}</a>
+        <a class="site-name" href="/">
+          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <rect width="64" height="64" rx="14" fill="#0f5c4c" />
+            <circle cx="32" cy="32" r="20" fill="#fffdf8" />
+            <path
+              d="M21.5 33.5l7.5 7.5 14-16.5"
+              fill="none"
+              stroke="#0f5c4c"
+              stroke-width="5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="32" cy="15.5" r="1.8" fill="#0f5c4c" />
+            <circle cx="48.5" cy="32" r="1.8" fill="#0f5c4c" />
+            <circle cx="32" cy="48.5" r="1.8" fill="#0f5c4c" />
+            <circle cx="15.5" cy="32" r="1.8" fill="#0f5c4c" />
+          </svg>
+          <span>{brandStart}<span class="site-name__tidy">{brandEnd}</span></span>
+        </a>
         <nav class="site-nav" aria-label="Main">
           <ul>
             <li><a href="/#tools">All tools</a></li>
@@ -137,6 +164,13 @@ const breadcrumbJsonLd =
 
     <footer class="site-footer">
       <div class="container site-footer__inner">
+        <div>
+          <p class="site-footer__brand">{site.name}</p>
+          <p>
+            {site.name} calculates durations only. It does not work out pay, overtime, or legal rounding, and it is not
+            payroll or legal advice.
+          </p>
+        </div>
         <nav aria-label="Tools">
           <h2>Tools</h2>
           <ul>
@@ -157,10 +191,6 @@ const breadcrumbJsonLd =
             <li><a href="/contact/">Contact</a></li>
           </ul>
         </nav>
-        <p>
-          {site.name} calculates durations only. It does not work out pay, overtime, or legal rounding, and it is not
-          payroll or legal advice.
-        </p>
       </div>
     </footer>
     {
