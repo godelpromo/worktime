@@ -88,8 +88,9 @@ should be replaced when the owner has them:
 
 - **Operator.** About, Privacy, and Terms name the operator as "HourTidy". Replace it with the person or
   business that runs the site, and add a location if one should be published.
-- **Contact email.** None is published. The Contact, Privacy, and Terms pages say an address is being set
-  up. Set `contactEmail` once a mailbox exists, and keep its credentials outside this repository.
+- **Contact email.** `hello@hourtidy.com` is published on Contact, Privacy, and Terms. It is a Cloudflare
+  Email Routing rule on hourtidy.com that forwards to the owner's inbox; change the destination in the
+  Cloudflare dashboard, not here.
 - **Privacy and Terms.** They are drafts written to match what the code does. They are not legal advice and
   need the owner's review. Update `policiesUpdated` when they change.
 
