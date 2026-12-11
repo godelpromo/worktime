@@ -19,16 +19,16 @@ test.describe('typefaces', () => {
       expect(font.type, font.url).toBe('font/woff2');
     }
 
+    // document.fonts.check() is true for a family nothing defines, so read the loaded faces themselves.
     const families = await page.evaluate(() => ({
       heading: getComputedStyle(document.querySelector('h1')!).fontFamily,
       text: getComputedStyle(document.body).fontFamily,
-      headingLoaded: document.fonts.check('700 32px Fraunces'),
-      textLoaded: document.fonts.check('400 16px "Work Sans"'),
+      loaded: [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replace(/["']/g, '')),
     }));
     expect(families.heading).toMatch(/^"?Fraunces"?,/);
     expect(families.text).toMatch(/^"?Work Sans"?,/);
-    expect(families.headingLoaded).toBe(true);
-    expect(families.textLoaded).toBe(true);
+    expect(families.loaded).toContain('Fraunces');
+    expect(families.loaded).toContain('Work Sans');
   });
 
   test('every page preloads the two typeface files it needs for its first screen', async ({ request }) => {
@@ -98,5 +98,61 @@ test.describe('home page', () => {
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page).toHaveURL(new RegExp(`${path}$`));
     }
+  });
+});
+
+test.describe('buttons', () => {
+  test('a press on the very top edge of a button still counts', async ({ page }) => {
+    await openTool(page, '/work-hours-calculator/');
+    await typeTime(page, 'Start time', '9:00am');
+    await typeTime(page, 'End time', '5:30pm');
+    const button = calculateButton(page);
+    await button.scrollIntoViewIfNeeded();
+    const box = (await button.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + 1);
+    await expect(page.getByTestId('result')).toBeVisible();
+  });
+
+  test('a quiet button keeps a link colour while the pointer is over it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Hover needs a pointer.');
+    await openTool(page, '/work-hours-calculator/');
+    await page.getByRole('button', { name: 'Add another break' }).click();
+    const remove = page.getByRole('button', { name: 'Remove break 2' });
+    await remove.hover();
+    const colors = await remove.evaluate((element) => ({
+      button: getComputedStyle(element).color,
+      text: getComputedStyle(document.body).color,
+    }));
+    expect(colors.button).not.toBe(colors.text);
+  });
+});
+
+test.describe('printing', () => {
+  test('the converter prints its two section titles as plain dark headings below the page title', async ({ page }) => {
+    await openTool(page, '/decimal-hours-converter/');
+    await page.emulateMedia({ media: 'print' });
+    const title = (await page.locator('h1').boundingBox())!;
+    for (const name of ['Hours and minutes to decimal hours', 'Decimal hours to hours and minutes']) {
+      const heading = page.getByRole('heading', { name, exact: true });
+      const style = await heading.evaluate((element) => {
+        const computed = getComputedStyle(element);
+        return { color: computed.color, background: computed.backgroundColor, marginLeft: computed.marginLeft };
+      });
+      expect(style.color, name).toBe('rgb(0, 0, 0)');
+      expect(style.background, name).toBe('rgba(0, 0, 0, 0)');
+      expect(style.marginLeft, name).toBe('0px');
+      const box = (await heading.boundingBox())!;
+      expect(box.y, name).toBeGreaterThanOrEqual(title.y + title.height);
+    }
+  });
+
+  test('a printed result label is as dark as the rest of the sheet', async ({ page }) => {
+    await openTool(page, '/work-hours-calculator/');
+    await typeTime(page, 'Start time', '9:00am');
+    await typeTime(page, 'End time', '5:30pm');
+    await calculateButton(page).click();
+    await page.emulateMedia({ media: 'print' });
+    const label = page.getByTestId('result').getByRole('heading', { name: 'Result', exact: true });
+    expect(await label.evaluate((element) => getComputedStyle(element).color)).toBe('rgb(0, 0, 0)');
   });
 });
