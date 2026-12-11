@@ -296,7 +296,7 @@ test.describe('CSV and print', () => {
     await expect(page.getByTestId('print-decimal')).toHaveText(shownDecimal);
     await expect(sheet.getByRole('row', { name: /Sat, Dec 19, 2026 22:00 06:30 \(next day\) 30 8:00 8\.00/ })).toBeVisible();
     await expect(sheet.getByRole('row')).toHaveCount(1 + 14 + 3);
-    await expect(page.getByText(/Calculated with Work-Time Toolbox/)).toBeVisible();
+    await expect(page.getByText(/Calculated with HourTidy/)).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     // Navigation, controls and explanatory copy are not printed.

@@ -12,10 +12,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <h1>Contact and bug reports</h1>
   <PlaceholderNotice />
   <div class="prose">
-    <p>
-      If a calculator gives a result you believe is wrong, or a page does not work, please email
-      <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
-    </p>
+    {
+      site.contactEmail ? (
+        <p>
+          If a calculator gives a result you believe is wrong, or a page does not work, please email
+          <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+        </p>
+      ) : (
+        <p>
+          If a calculator gives a result you believe is wrong, or a page does not work, we want to hear about it. A
+          contact address for bug reports is being set up and will be posted on this page.
+        </p>
+      )
+    }
 
     <h2>What helps</h2>
     <ul>
@@ -28,9 +37,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       timesheet or anyone&rsquo;s name.
     </p>
 
-    <h2>What this address is not for</h2>
+    <h2>What bug reports are not for</h2>
     <p>
-      This is a bug-report mailbox for a small free site. There is no live support, and custom calculations, payroll
+      This is a small free site, and the mailbox is for bug reports. There is no live support, and custom calculations, payroll
       questions and legal questions cannot be answered. Reports are read, but a personal reply is not guaranteed.
     </p>
 

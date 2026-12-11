@@ -1,6 +1,6 @@
 ---
 import PlaceholderNotice from '../components/PlaceholderNotice.astro';
-import { site } from '../config/site';
+import { operatorLine, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -40,7 +40,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <h2>Who runs it</h2>
     <p>
-      The site is operated by {site.operator.name}, {site.operator.location}. It is free to use and may be supported by
+      The site is operated by {operatorLine}. It is free to use and may be supported by
       advertising. The <a href="/privacy/">privacy page</a> says what is and is not in use right now.
     </p>
 

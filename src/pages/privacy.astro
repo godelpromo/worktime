@@ -1,7 +1,7 @@
 ---
 import PlaceholderNotice from '../components/PlaceholderNotice.astro';
 import { currentAds as ads } from '../config/currentAds';
-import { site } from '../config/site';
+import { operatorLine, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const analytics = site.vendors.analytics;
@@ -15,10 +15,9 @@ const analytics = site.vendors.analytics;
   <h1>Privacy</h1>
   <PlaceholderNotice />
   <div class="prose">
-    <p>Last reviewed: {site.policiesUpdated}</p>
+    <p>Last updated: {site.policiesUpdated}</p>
     <p>
-      This page describes what happens to information when you use {site.name}, operated by {site.operator.name},
-      {site.operator.location}.
+      This page describes what happens to information when you use {site.name}, operated by {operatorLine}.
     </p>
 
     <h2>What you type into the calculators</h2>
@@ -113,11 +112,19 @@ const analytics = site.vendors.analytics;
     <p>The site is a general-audience tool and is not directed at children.</p>
 
     <h2>Changes</h2>
-    <p>When this page changes, the review date at the top is updated.</p>
+    <p>When this page changes, the date at the top is updated.</p>
 
     <h2>Questions</h2>
-    <p>
-      Write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
-    </p>
+    {
+      site.contactEmail ? (
+        <p>
+          Write to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+        </p>
+      ) : (
+        <p>
+          See the <a href="/contact/">contact page</a>.
+        </p>
+      )
+    }
   </div>
 </BaseLayout>

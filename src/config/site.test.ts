@@ -16,8 +16,7 @@ describe('placeholder detection', () => {
     },
   );
 
-  it('lists every field the owner still has to supply, including the working-title name', () => {
-    // This repository ships with placeholders only; the list shrinks as the owner fills them in.
+  it('finds no placeholders left in the site details, so a production build is allowed', () => {
     const missing = placeholderFields();
     for (const [key, value] of [
       ['operator.name', site.operator.name],
@@ -25,8 +24,10 @@ describe('placeholder detection', () => {
       ['contactEmail', site.contactEmail],
       ['policiesUpdated', site.policiesUpdated],
     ] as const) {
-      expect(missing.includes(key), key).toBe(isPlaceholderValue(value));
+      // null means "not published yet", which is allowed; only a filled-in placeholder blocks a build.
+      expect(missing.includes(key), key).toBe(value !== null && isPlaceholderValue(value));
     }
+    expect(missing).toEqual([]);
     expect(missing.includes('name')).toBe(site.nameIsWorkingTitle);
   });
 });

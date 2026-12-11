@@ -1,9 +1,13 @@
 // Cloudflare Workers static-assets configuration. There is no Worker script: the site is
-// plain files from `astro build`. Deploying is an owner step; see README.md.
+// plain files from `astro build`. See README.md for the build and deploy commands.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Placeholder. Rename to the final project name before the first deploy.
-  "name": "work-time-toolbox",
+  "name": "hourtidy",
+  // The site is served at the apex domain and at www. Canonical links point to the apex.
+  "routes": [
+    { "pattern": "hourtidy.com", "custom_domain": true },
+    { "pattern": "www.hourtidy.com", "custom_domain": true }
+  ],
   "compatibility_date": "2026-12-10",
   "assets": {
     "directory": "./dist",
