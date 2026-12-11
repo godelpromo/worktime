@@ -49,7 +49,7 @@ Divide the minutes by 60. 45 minutes is 45 ÷ 60 = 0.75 hours, so 7 hours 45 min
 
 ### What is 15 minutes in decimal hours?
 
-15 minutes is 0.25 hours. The other quarter hours are 30 minutes, which is 0.50, and 45 minutes, which is 0.75. The reference table above lists other common values.
+15 minutes is 0.25 hours. The other quarter hours are 30 minutes, which is 0.50, and 45 minutes, which is 0.75. The minutes-to-decimal table on this page lists other common values.
 
 ### Is 7.5 hours the same as 7:50?
 

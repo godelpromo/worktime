@@ -235,13 +235,15 @@ These are owner steps in Google and Microsoft accounts. Nothing in the code depe
 ### What the pages give search and answer engines
 
 - One JSON-LD block per page. The home page has `WebSite` and `Organization`. Each calculator page has `WebPage`
-  (with `dateModified`), a free `WebApplication`, `HowTo` built from its "How to use it" list, `FAQPage` built from
-  its "Common questions", and the `BreadcrumbList`. The HowTo and FAQ text is read from the page's Markdown
+  (with `dateModified`), `HowTo` built from its numbered "How to use it" list, `FAQPage` built from its "Common
+  questions", and the `BreadcrumbList`. There is no `SoftwareApplication`/`WebApplication` node on purpose: Google
+  requires ratings or reviews for those and would report errors. The HowTo and FAQ text is read from the page's Markdown
   (`src/lib/seo/markdown.ts`), so it always matches what is shown. No ratings or reviews are claimed. Google shows
   FAQ and HowTo rich results only for a few kinds of site, so expect no change in how Google displays results.
 - Every Markdown page has an `updated:` date. It is shown at the foot of the page, used as `dateModified`, and
   becomes the sitemap `lastmod` (`src/config/lastmod.mjs`). Change it whenever the copy changes.
-- `/llms.txt` lists the tools and the shared rules; `/llms-full.txt` has the full copy of every tool page.
+- `/llms.txt` lists the tools and the shared rules; `/llms-full.txt` has the full copy of every tool page and is sent
+  with `X-Robots-Tag: noindex` so it never outranks the pages it copies.
 - `public/og.png` (share image) and `public/logo.png` are drawn by `node scripts/make-share-images.mjs`; run it
   again after a brand change.
 - Titles are capped at 49 characters before " | HourTidy", so search results show them whole.

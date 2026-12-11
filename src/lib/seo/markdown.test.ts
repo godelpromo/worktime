@@ -51,9 +51,9 @@ describe('extractQuestions', () => {
 });
 
 describe('extractSteps', () => {
-  it('reads numbered and bulleted items as plain text', () => {
+  it('reads numbered items as plain text and ignores bullets, which are alternatives', () => {
     expect(extractSteps(sample)).toEqual(['Choose 12-hour entry.', 'Type 930 for 9:30. See the converter.']);
-    expect(extractSteps('## How to use it\n\n- **One:** a\n- Two\n')).toEqual(['One: a', 'Two']);
+    expect(extractSteps('## How to use it\n\n- **One:** a\n- Two\n')).toEqual([]);
   });
 });
 
@@ -61,8 +61,8 @@ describe('every tool page', () => {
   const dir = new URL('../../content/tools/', import.meta.url);
   for (const file of readdirSync(dir).filter((name) => name.endsWith('.md'))) {
     const text = readFileSync(new URL(file, dir), 'utf8');
-    it(`${file} has at least two steps and three questions for structured data`, () => {
-      expect(extractSteps(text).length).toBeGreaterThanOrEqual(2);
+    it(`${file} has three or more questions, and steps when its instructions are numbered`, () => {
+      if (/^## How to use it\s+1\. /m.test(text)) expect(extractSteps(text).length).toBeGreaterThanOrEqual(2);
       const questions = extractQuestions(text);
       expect(questions.length).toBeGreaterThanOrEqual(3);
       for (const item of questions) {

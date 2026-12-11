@@ -29,7 +29,7 @@ const pageUrl = new URL(toolPath(tool), Astro.site).href;
 const markdown = entry.body ?? '';
 const structuredData = [
   ...toolNodes({ name: tool.name, description: entry.data.description, url: pageUrl, updated: entry.data.updated }, Astro.site!),
-  howToNode(`How to use the ${tool.name}`, extractSteps(markdown), pageUrl),
+  howToNode(`${tool.name}: how to use it`, extractSteps(markdown), pageUrl),
   faqNode(extractQuestions(markdown), pageUrl),
 ].filter((node): node is JsonLdNode => node !== null);
 ---

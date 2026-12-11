@@ -12,14 +12,14 @@ describe('structured data', () => {
     expect(organizationNode({ ...identity, email: null }, origin)).not.toHaveProperty('email');
   });
 
-  it('describes a tool as a free web application with no ratings', () => {
-    const [page, app] = toolNodes(
+  it('describes a tool page with its date and no software or rating claims', () => {
+    const nodes = toolNodes(
       { name: 'Work Hours Calculator', description: 'd', url: 'https://hourtidy.com/work-hours-calculator/', updated: new Date('2026-12-11') },
       origin,
     );
-    expect(page).toMatchObject({ '@type': 'WebPage', dateModified: '2026-12-11', mainEntity: { '@id': 'https://hourtidy.com/work-hours-calculator/#app' } });
-    expect(app).toMatchObject({ '@type': 'WebApplication', isAccessibleForFree: true, offers: { price: '0' } });
-    expect(app).not.toHaveProperty('aggregateRating');
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]).toMatchObject({ '@type': 'WebPage', dateModified: '2026-12-11', isPartOf: { '@id': 'https://hourtidy.com/#website' } });
+    expect(JSON.stringify(nodes)).not.toMatch(/Application|aggregateRating|review/);
   });
 
   it('skips empty FAQ and one-step HowTo nodes', () => {

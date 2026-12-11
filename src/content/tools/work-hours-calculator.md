@@ -64,7 +64,7 @@ Because it is ambiguous. 9:00 to 8:00 could be a 23-hour shift or a mistyped tim
 
 ### What is the difference between 7:35 and 7.58?
 
-They are the same amount of time written two ways. 7:35 is 7 hours 35 minutes. 7.58 is the decimal form, 7 and 58 hundredths of an hour, which payroll systems often want. Use the [decimal hours converter](/decimal-hours-converter/) to move between them.
+They are the same amount of time written two ways, with the decimal rounded. 7:35 is 7 hours 35 minutes. 7.58 is the decimal form rounded to two places (7.5833 exactly), which payroll systems often want. Use the [decimal hours converter](/decimal-hours-converter/) to move between them.
 
 ### Can I total a whole week or pay period?
 

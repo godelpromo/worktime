@@ -44,13 +44,16 @@ export function extractQuestions(markdown: string, heading = 'Common questions')
     .filter((item) => item.question !== '' && item.answer !== '');
 }
 
-/** The list items (numbered or bulleted) under "## How to use it", as plain text. */
+/**
+ * The numbered list items under "## How to use it", as plain text. A bulleted list there
+ * describes alternatives rather than a sequence, so it gives no steps.
+ */
 export function extractSteps(markdown: string, heading = 'How to use it'): string[] {
   const body = section(markdown, heading);
   if (body === null) return [];
   return body
     .split(/\r?\n/)
-    .map((line) => /^\s*(?:\d+\.|[-*])\s+(.*)$/.exec(line)?.[1])
+    .map((line) => /^\s*\d+\.\s+(.*)$/.exec(line)?.[1])
     .filter((item): item is string => item !== undefined)
     .map(toPlainText)
     .filter((item) => item !== '');

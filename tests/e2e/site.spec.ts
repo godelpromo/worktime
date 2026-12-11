@@ -62,7 +62,8 @@ test.describe('static HTML and metadata', () => {
       expect(await scripts.count(), path).toBe(1);
       const graph: Record<string, any>[] = JSON.parse((await scripts.textContent()) ?? '{}')['@graph'];
       const types = graph.map((node) => node['@type']);
-      expect(types, path).toEqual(expect.arrayContaining(['WebPage', 'WebApplication', 'HowTo', 'FAQPage', 'BreadcrumbList']));
+      expect(types, path).toEqual(expect.arrayContaining(['WebPage', 'FAQPage', 'BreadcrumbList']));
+      expect(types.some((type) => /Application/.test(type)), path).toBe(false);
 
       const breadcrumb = graph.find((node) => node['@type'] === 'BreadcrumbList')!;
       const visible = await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('listitem').allInnerTexts();
@@ -74,7 +75,7 @@ test.describe('static HTML and metadata', () => {
       const faq = graph.find((node) => node['@type'] === 'FAQPage')!;
       const headings = (await page.locator('main h3').allInnerTexts()).map((text) => text.trim().replace(/[\u2018\u2019]/g, "'"));
       for (const item of faq.mainEntity) expect(headings, path).toContain(item.name);
-      expect(JSON.stringify(graph)).not.toContain('aggregateRating');
+      expect(JSON.stringify(graph)).not.toMatch(/aggregateRating|"review"/);
 
       // The modified date in the data is the one shown on the page.
       const webPage = graph.find((node) => node['@type'] === 'WebPage')!;

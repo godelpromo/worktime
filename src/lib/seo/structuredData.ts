@@ -47,9 +47,12 @@ export interface ToolPageInput {
   updated: Date;
 }
 
-/** The calculator as a free web application, inside a WebPage with its modified date. */
+/**
+ * The calculator page with its modified date. There is deliberately no SoftwareApplication or
+ * WebApplication node: Google treats those as Software App items that need ratings or reviews,
+ * and this site has neither, so they would show as errors in Search Console.
+ */
 export function toolNodes(tool: ToolPageInput, origin: URL): JsonLdNode[] {
-  const appId = `${tool.url}#app`;
   return [
     {
       '@type': 'WebPage',
@@ -59,21 +62,8 @@ export function toolNodes(tool: ToolPageInput, origin: URL): JsonLdNode[] {
       description: tool.description,
       inLanguage: 'en',
       isPartOf: { '@id': websiteId(origin) },
-      dateModified: isoDate(tool.updated),
-      mainEntity: { '@id': appId },
-    },
-    {
-      '@type': 'WebApplication',
-      '@id': appId,
-      name: tool.name,
-      url: tool.url,
-      description: tool.description,
-      applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript',
-      isAccessibleForFree: true,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       publisher: { '@id': organizationId(origin) },
+      dateModified: isoDate(tool.updated),
     },
   ];
 }
