@@ -6,6 +6,14 @@ import { ALL_PATHS, SUPPORT_PATHS, TOOL_PATHS } from './helpers';
 const ORIGIN = 'https://example.com';
 
 test.describe('static HTML and metadata', () => {
+  test('no word runs into a link or other inline element without a space', async ({ request }) => {
+    for (const path of ALL_PATHS) {
+      const html = await (await request.get(path)).text();
+      const glued = html.match(/[A-Za-z,.;:]<(?:a|strong|em|code)[ >][^<]{0,30}|<\/(?:a|strong|em|code)>[A-Za-z][^<]{0,30}/g) ?? [];
+      expect(glued, `${path}`).toEqual([]);
+    }
+  });
+
   test('every page has one H1, a unique title and description, and a self-referencing canonical', async ({ request }) => {
     const titles = new Set<string>();
     const descriptions = new Set<string>();
@@ -240,16 +248,15 @@ test.describe('operator pages', () => {
     await expect(page.getByText('The site does not currently use an analytics service.')).toBeVisible();
   });
 
-  test('until a contact address is configured, pages say one is coming and link no mailbox', async ({ page }) => {
-    await page.goto('/contact/');
-    await expect(page.getByText('A contact address for bug reports is being set up and will be posted on this page.')).toBeVisible();
-    await expect(page.getByText('There is no live support')).toBeVisible();
+  test('the contact, privacy and terms pages give the hello@hourtidy.com mailbox', async ({ page }) => {
     for (const path of ['/contact/', '/privacy/', '/terms/']) {
       await page.goto(path);
-      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
-      if (path !== '/contact/') {
-        await expect(page.locator('main a[href="/contact/"]').first()).toBeVisible();
-      }
+      const mail = page.locator('main a[href="mailto:hello@hourtidy.com"]');
+      await expect(mail, path).toHaveCount(1);
+      await expect(mail).toHaveText('hello@hourtidy.com');
     }
+    await page.goto('/contact/');
+    await expect(page.getByText('is being set up')).toHaveCount(0);
+    await expect(page.getByText('There is no live support')).toBeVisible();
   });
 });

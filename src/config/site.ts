@@ -1,6 +1,6 @@
 /**
- * Site identity. The operator name is a stand-in and the location and contact address
- * are not published yet; the owner replaces them when ready. A production build fails while any
+ * Site identity. The operator name is a stand-in and the location is not published yet;
+ * the owner replaces them when ready. A production build fails while any
  * placeholder remains (see `assertReadyForProduction`).
  */
 
@@ -23,19 +23,15 @@ export const site = {
   },
   /**
    * Published mailbox for bug reports, or null while none exists; the pages then say an
-   * address is being set up. Credentials for it never belong in this repository.
+   * address is being set up. hello@hourtidy.com is a Cloudflare Email Routing address that
+   * forwards to the owner. Credentials for it never belong in this repository.
    */
-  contactEmail: null as string | null,
+  contactEmail: 'hello@hourtidy.com' as string | null,
   /** Shown on Privacy and Terms. Update whenever those pages change. */
   policiesUpdated: 'December 10, 2026',
   vendors: {
     /** Company that serves the site and therefore sees ordinary request data. */
     hosting: 'Cloudflare',
-    /**
-     * Analytics service, once one is chosen and wired to `setAnalyticsSink`.
-     * While this is null the privacy page says no analytics service is used.
-     */
-    analytics: null as string | null,
   },
 } as const;
 
