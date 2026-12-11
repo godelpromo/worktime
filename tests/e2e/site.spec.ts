@@ -17,7 +17,7 @@ test.describe('static HTML and metadata', () => {
       expect(html.match(/<h1[\s>]/g) ?? [], path).toHaveLength(1);
 
       const title = /<title>([^<]+)<\/title>/.exec(html)?.[1] ?? '';
-      expect(title, path).toContain('Work-Time Toolbox');
+      expect(title, path).toContain('HourTidy');
       expect(title.length, `${path} title length`).toBeLessThanOrEqual(75);
       expect(titles.has(title), `duplicate title on ${path}`).toBe(false);
       titles.add(title);
@@ -204,11 +204,25 @@ test.describe('payload', () => {
 });
 
 test.describe('operator pages', () => {
-  test('placeholder operator details are clearly marked until the owner fills them in', async ({ page }) => {
-    for (const path of ['/about/', '/privacy/', '/terms/', '/contact/']) {
+  test('no page shows a bracketed placeholder, a draft notice or an example address', async ({ page }) => {
+    for (const path of ALL_PATHS) {
       await page.goto(path);
-      await expect(page.getByTestId('placeholder-note')).toBeVisible();
+      await expect(page.getByTestId('placeholder-note')).toHaveCount(0);
+      const text = await page.locator('body').innerText();
+      expect(text, path).not.toMatch(/\[[A-Z][^\]]*\]/);
+      expect(text, path).not.toMatch(/@example\.|undefined|null/);
     }
+  });
+
+  test('the operator is named on the about, privacy and terms pages', async ({ page }) => {
+    await page.goto('/about/');
+    await expect(page.getByText('The site is operated by HourTidy.')).toBeVisible();
+    await page.goto('/privacy/');
+    await expect(page.getByText(/when you use HourTidy, operated by HourTidy\./)).toBeVisible();
+    await expect(page.getByText('Last updated: December 10, 2026')).toBeVisible();
+    await page.goto('/terms/');
+    await expect(page.getByText(/HourTidy is operated by HourTidy\. By using the site you agree/)).toBeVisible();
+    await expect(page.getByText('Last updated: December 10, 2026')).toBeVisible();
   });
 
   test('the privacy page separates local storage from hosting, measurement and advertising', async ({ page }) => {
@@ -226,9 +240,16 @@ test.describe('operator pages', () => {
     await expect(page.getByText('The site does not currently use an analytics service.')).toBeVisible();
   });
 
-  test('the contact page gives a bug-report address without offering live support', async ({ page }) => {
+  test('until a contact address is configured, pages say one is coming and link no mailbox', async ({ page }) => {
     await page.goto('/contact/');
-    await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(1);
+    await expect(page.getByText('A contact address for bug reports is being set up and will be posted on this page.')).toBeVisible();
     await expect(page.getByText('There is no live support')).toBeVisible();
+    for (const path of ['/contact/', '/privacy/', '/terms/']) {
+      await page.goto(path);
+      await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+      if (path !== '/contact/') {
+        await expect(page.locator('main a[href="/contact/"]').first()).toBeVisible();
+      }
+    }
   });
 });

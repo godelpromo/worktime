@@ -1,6 +1,6 @@
 ---
 import PlaceholderNotice from '../components/PlaceholderNotice.astro';
-import { site } from '../config/site';
+import { operatorLine, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -12,9 +12,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <h1>Terms of use</h1>
   <PlaceholderNotice />
   <div class="prose">
-    <p>Last reviewed: {site.policiesUpdated}</p>
+    <p>Last updated: {site.policiesUpdated}</p>
     <p>
-      {site.name} is operated by {site.operator.name}, {site.operator.location}. By using the site you agree to these terms.
+      {site.name} is operated by {operatorLine}. By using the site you agree to these terms.
     </p>
 
     <h2>What the site provides</h2>
@@ -64,13 +64,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <h2>Changes</h2>
     <p>
-      The tools and these terms may change. The review date at the top shows when the terms were last updated. Continued
+      The tools and these terms may change. The date at the top shows when the terms were last updated. Continued
       use after a change means you accept the updated terms.
     </p>
 
     <h2>Contact</h2>
-    <p>
-      Questions about these terms can be sent to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
-    </p>
+    {
+      site.contactEmail ? (
+        <p>
+          Questions about these terms can be sent to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+        </p>
+      ) : (
+        <p>
+          For questions about these terms, see the <a href="/contact/">contact page</a>.
+        </p>
+      )
+    }
   </div>
 </BaseLayout>

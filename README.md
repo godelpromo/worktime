@@ -1,10 +1,10 @@
-# Work-Time Toolbox
+# HourTidy
 
-A free static site with six work-time calculators. "Work-Time Toolbox" is a working title.
+A free static site with six work-time calculators, for [hourtidy.com](https://hourtidy.com). The domain is
+registered; the site has not been deployed to it yet.
 
 The owner's plan is in [docs/development-plan.md](docs/development-plan.md). This repository implements its
-engineering scope. Buying a domain, deploying, and opening ad or analytics accounts are owner steps and have
-not been done.
+engineering scope. Deploying and opening ad or analytics accounts are owner steps and have not been done.
 
 ## What is here
 
@@ -79,36 +79,42 @@ Build-time environment variables (see `.env.example`):
 Any build that is not `production` adds `noindex` to every page and response, disallows crawling in
 `robots.txt`, and keeps ads off.
 
-## Before going live
+## Site details still to fill in
 
-A production build fails on purpose until these are done:
+The site can be built for production as it stands. These values in `src/config/site.ts` are stand-ins and
+should be replaced when the owner has them:
 
-1. **Fill in the placeholders** in `src/config/site.ts`: operator name and location, contact email, and the
-   date the policies were reviewed. Set the final site name and change `nameIsWorkingTitle` to `false`. Pages
-   that show a placeholder carry a visible notice.
-2. **Set `SITE_URL`** to the real `https://` origin and `PUBLIC_DEPLOY_ENV=production` in the build settings.
-   Example, local, `workers.dev`, and `pages.dev` addresses are refused.
-3. **Read the Privacy and Terms pages.** They are drafts written to match what the code does. They are not
-   legal advice and need the owner's review.
+- **Operator.** About, Privacy, and Terms name the operator as "HourTidy". Replace it with the person or
+  business that runs the site, and add a location if one should be published.
+- **Contact email.** None is published. The Contact, Privacy, and Terms pages say an address is being set
+  up. Set `contactEmail` once a mailbox exists, and keep its credentials outside this repository.
+- **Privacy and Terms.** They are drafts written to match what the code does. They are not legal advice and
+  need the owner's review. Update `policiesUpdated` when they change.
 
-Also still open from the plan:
+A production build is refused if a bracketed placeholder or an example address is put back, if
+`nameIsWorkingTitle` is true, or if `SITE_URL` is not a real `https://` origin (example, local,
+`workers.dev`, and `pages.dev` addresses are refused).
 
-- **Phase 0 keyword validation has not been done.** The six tools and their URLs follow the plan as written.
-- **Contact email.** The site only shows an address. Keep the mailbox and its credentials outside this repository.
+Also still open from the plan: **Phase 0 keyword validation has not been done.** The six tools and their
+URLs follow the plan as written.
 
-## Deploying (owner step)
+## Deploying
 
 ```sh
-SITE_URL=https://<your domain> PUBLIC_DEPLOY_ENV=production npm run build
-npx wrangler deploy
+SITE_URL=https://hourtidy.com PUBLIC_DEPLOY_ENV=production npm run build
+CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler deploy
 ```
+
+This needs a Wrangler login (`npx wrangler login`) or a `CLOUDFLARE_API_TOKEN` for the Cloudflare account
+that holds the `hourtidy.com` zone. `wrangler.jsonc` attaches the Worker to `hourtidy.com` and
+`www.hourtidy.com` as custom domains; canonical links point to the apex.
 
 `npx wrangler` uses the version pinned in `package.json`. `npx wrangler deploy --dry-run` checks the
 configuration without publishing anything.
 
 `wrangler.jsonc` serves `dist/` with a real 404 page and trailing-slash redirects. The build writes
 `dist/_headers` with security headers, long-lived caching for hashed assets, and `noindex` on
-`*.workers.dev` hostnames so preview URLs stay out of search. Rename the Worker in `wrangler.jsonc` first.
+`*.workers.dev` hostnames so preview URLs stay out of search.
 
 To roll back, use `npx wrangler rollback` or redeploy an earlier commit. There is no database or server
 state, so a rollback is complete on its own. Saved timecards live in visitors' browsers under a versioned
@@ -156,9 +162,9 @@ Times, dates, names, and totals cannot be included. To add a vendor, register a 
 - Each tool route stays under 150 KB of compressed first-party JavaScript.
 
 Not yet tested: Firefox, Safari, real iOS and Android devices, screen readers, and Windows High Contrast
-on a real machine. A production build has not been run end to end, because it is refused until the
-placeholders are filled in. Automated accessibility scans do not replace a manual check with VoiceOver,
-NVDA, or TalkBack.
+on a real machine. The browser tests run against a preview build; the production build's `robots.txt`,
+`_headers`, canonical links, and sitemap were checked by hand. Automated accessibility scans do not replace a
+manual check with VoiceOver, NVDA, or TalkBack.
 
 `npm audit` reports four moderate advisories in `css-what`, which Astro pulls in through `svgo` at build
 time. Nothing from that chain ships to visitors. The fix npm offers is a downgrade to Astro 5, so it is
