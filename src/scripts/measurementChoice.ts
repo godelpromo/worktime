@@ -28,7 +28,8 @@ if (container && status && button && measurementId) {
       disableProperty(window, measurementId);
       clearMeasurementCookies(window, document);
     }
-    render(saved ? '' : 'Your choice could not be saved because this browser blocks site storage.');
+    render(saved ? '' : 'Measurement is off on this page only, because this browser blocks site storage and your choice could not be saved. ' +
+            'To keep it off on every page, use the Global Privacy Control setting of your browser or the Google Analytics opt-out add-on.');
   });
 
   render();

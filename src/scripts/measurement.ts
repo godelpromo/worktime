@@ -3,11 +3,13 @@
  * configured (production only), and then only for visitors whose signals allow it.
  */
 import { currentAnalytics } from '../config/currentAnalytics';
-import { startMeasurement } from '../lib/analytics/ga4';
+import { startMeasurement, watchOptOut } from '../lib/analytics/ga4';
 
 if (currentAnalytics.measurementId) {
   try {
-    startMeasurement({ measurementId: currentAnalytics.measurementId });
+    if (startMeasurement({ measurementId: currentAnalytics.measurementId })) {
+      watchOptOut(window, document, currentAnalytics.measurementId);
+    }
   } catch {
     // Measurement is optional; a failure here must not affect the page.
   }

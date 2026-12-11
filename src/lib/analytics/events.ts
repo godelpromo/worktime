@@ -3,7 +3,8 @@
  * identifiers only. Times, dates, names, totals, saved documents and free text can
  * never be included: `buildEvent` copies allow-listed values and drops everything else.
  *
- * No analytics vendor is wired in. Until a sink is registered, `track` does nothing.
+ * Until a sink is registered (ga4.ts does that in measured production builds), `track`
+ * does nothing.
  */
 
 import { ERROR_CATEGORIES, type ErrorCategory } from '../time/result';

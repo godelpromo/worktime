@@ -190,6 +190,11 @@ test.describe('what the measured site says about itself', () => {
     await expect(main).toContainText('The site uses Google Analytics');
     await expect(main).toContainText('_ga');
     await expect(main).toContainText('Global Privacy Control');
+    // Google's automatic events, and the cookies listed where on-device storage is described.
+    await expect(main).toContainText('when a visit starts');
+    await expect(main.getByText('also sets cookies, described under')).toBeVisible();
+    await expect(main.getByRole('link', { name: 'Measurement', exact: true })).toHaveAttribute('href', '#measurement');
+    await expect(main.locator('#measurement')).toHaveText('Measurement');
     await expect(main).not.toContainText('does not currently use an analytics service');
     await expect(main.getByRole('link', { name: 'Google Analytics opt-out add-on' })).toHaveAttribute(
       'href',

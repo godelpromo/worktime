@@ -53,6 +53,14 @@ const analytics = currentAnalytics.vendor;
       }
     </ul>
     <p>Anyone who uses the same browser profile on the same device can see a saved draft.</p>
+    {
+      analytics && (
+        <p>
+          When measurement is on, {analytics} also sets cookies, described under <a href="#measurement">Measurement</a>{' '}
+          below.
+        </p>
+      )
+    }
 
     <h2>Hosting and server logs</h2>
     <p>
@@ -61,7 +69,7 @@ const analytics = currentAnalytics.vendor;
       not include anything typed into a calculator.
     </p>
 
-    <h2>Measurement</h2>
+    <h2 id="measurement">Measurement</h2>
     {
       analytics ? (
         <>
@@ -69,7 +77,8 @@ const analytics = currentAnalytics.vendor;
             The site uses {analytics}, a service of Google, to count visits and how the tools are used. It records which
             pages are viewed and four kinds of event: a tool was used, a result was copied, an export was requested (CSV
             or print), or a validation error of a fixed category occurred. Each event carries the tool&rsquo;s identifier
-            and nothing you typed: no times, dates, names, totals or free text.
+            and nothing you typed: no times, dates, names, totals or free text. {analytics} also records on its own when a
+            visit starts, whether it is a first visit, and how long the page was in use.
           </p>
           <p>
             {analytics} sets cookies in your browser, named <code>_ga</code> and <code>_ga_</code> followed by an
@@ -80,7 +89,8 @@ const analytics = currentAnalytics.vendor;
           </p>
           <p>
             Measurement is not used for every visitor. Nothing is loaded from {analytics} when your browser sends the
-            Global Privacy Control signal, when your device is set to a European time zone, or when you turn measurement
+            Global Privacy Control signal, when your device is set to a time zone in the European Economic Area, the United
+            Kingdom or Switzerland, or when you turn measurement
             off here. Turning it off also removes the {analytics} cookies from this browser.
           </p>
           <div class="measurement-choice" data-measurement-choice hidden>

@@ -55,7 +55,7 @@ src/lib/time/        calculation engine and its tests (the Section 4 contract)
 src/lib/forms/       turns form text into engine input, and results into on-screen steps
 src/lib/export/      timecard CSV
 src/lib/storage/     optional local timecard draft
-src/lib/analytics/   event allow-list (no vendor wired in)
+src/lib/analytics/   event allow-list and the Google Analytics 4 connection
 src/components/      calculators (React) and page components (Astro)
 src/content/         the written content for each tool page
 src/config/          site details, tool registry, ads and measurement flags
@@ -158,11 +158,14 @@ account.
 ## Analytics
 
 Measurement uses Google Analytics 4 and is off until `PUBLIC_GA4_MEASUREMENT_ID` is set on a production
-build. Preview and test builds never load it. No property has been created yet.
+build. Preview and test builds never load it. The property is "HourTidy" in the godelpromo.com Analytics
+account, with web stream "HourTidy website" and measurement ID `G-5WD7XBM4WD` (the ID is public: it appears
+in every measured page).
 
 What is sent, when it is on:
 
 - The page view that the Google tag records on load. Page addresses never contain calculator inputs.
+- Google's automatic events (`first_visit`, `session_start`, `user_engagement`), which carry no page content.
 - The four events defined in `src/lib/analytics/events.ts` (`tool_used`, `result_copied`,
   `export_requested`, `validation_error`). Each carries a tool identifier, and where it applies an export
   format or an error category, from fixed lists. Times, dates, names and totals cannot be included.
@@ -170,16 +173,19 @@ What is sent, when it is on:
 Who is not measured (`src/lib/analytics/ga4.ts`). For these visitors nothing is loaded from Google:
 
 - A browser that sends the Global Privacy Control signal.
-- A device set to a European time zone. There is no consent banner, so visitors who would have to be asked
-  first are left out. As a second safeguard, Google's consent mode is told to deny analytics storage in
-  the EEA, the United Kingdom and Switzerland.
+- A device set to a time zone in the EEA (including the EU's outermost regions), the United Kingdom or
+  Switzerland. There is no consent banner, so visitors who would have to be asked first are left out.
+  For visitors there whose time zone does not give them away, Google's consent mode is told to deny
+  analytics storage in those regions. That only prevents cookies: the tag still sends cookieless pings.
+- Cookies left from an earlier visit are removed on every page where measurement is refused, and turning
+  measurement off in one tab stops it in the site's other open tabs.
 - A visitor who pressed "Turn off measurement in this browser" on the Privacy page. That also removes the
   Google Analytics cookies.
 
 Advertising uses of the data are denied for everyone (`ad_storage`, `ad_user_data`, `ad_personalization`,
 Google signals and ad personalization signals are all off).
 
-Owner steps to turn it on:
+Owner steps to turn it on (steps 1 to 4 were done on December 10, 2026):
 
 1. In Google Analytics, create a property for HourTidy with a web data stream for `https://hourtidy.com`,
    and copy its measurement ID (`G-…`).

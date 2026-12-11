@@ -17,16 +17,22 @@ import { setAnalyticsSink, type AnalyticsEvent } from './events';
 /** localStorage key for the visitor's "measurement off" choice. Holds the value "1" only. */
 export const OPT_OUT_KEY = 'wtt.measurement-off';
 
-/** EEA member states, the United Kingdom and Switzerland (ISO 3166-1 alpha-2). */
+/**
+ * EEA member states, the United Kingdom and Switzerland (ISO 3166-1 alpha-2), plus the
+ * EU's outermost regions that carry their own codes (French Guiana, Guadeloupe,
+ * Martinique, Saint Martin, Réunion, Mayotte).
+ */
 export const CONSENT_REGIONS = [
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV',
   'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH',
+  'GF', 'GP', 'MQ', 'MF', 'RE', 'YT',
 ] as const;
 
 /** Time zones outside the Europe/ prefix that belong to the consent regions, plus older aliases. */
 const CONSENT_TIME_ZONES = new Set([
   'Atlantic/Reykjavik', 'Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Azores', 'Atlantic/Jan_Mayen',
   'Arctic/Longyearbyen', 'Africa/Ceuta', 'Asia/Nicosia', 'Asia/Famagusta',
+  'America/Cayenne', 'America/Guadeloupe', 'America/Martinique', 'America/Marigot', 'Indian/Reunion', 'Indian/Mayotte',
   'GB', 'GB-Eire', 'Eire', 'Iceland', 'Poland', 'Portugal', 'CET', 'MET', 'EET', 'WET',
 ]);
 
@@ -144,8 +150,9 @@ export function installGa4({ measurementId, win, doc }: Ga4Options): (event: Ana
 
   const adsDenied = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
   gtag('consent', 'default', { ...adsDenied, analytics_storage: 'granted' });
-  // A second safeguard for visitors the time-zone check did not catch: Google applies the
-  // more specific regional default, so no analytics cookie is set without consent there.
+  // For visitors in a consent region whose time zone did not give them away: Google applies
+  // the more specific regional default, so no analytics cookie is set there. It does not stop
+  // the tag from sending cookieless pings; only the time-zone check above stops all sending.
   gtag('consent', 'default', { ...adsDenied, analytics_storage: 'denied', region: [...CONSENT_REGIONS] });
   gtag('js', new Date());
   gtag('config', measurementId, { allow_google_signals: false, allow_ad_personalization_signals: false });
@@ -195,8 +202,22 @@ export function startMeasurement(options: StartOptions): boolean {
   const signals = 'timeZone' in options ? visitorSignals(win, options.timeZone) : visitorSignals(win);
   if (!measurementAllowed(signals)) {
     disableProperty(win, options.measurementId);
+    // Cookies from a visit before the visitor opted out, turned on GPC or travelled.
+    clearMeasurementCookies(win, doc);
     return false;
   }
   setAnalyticsSink(installGa4({ measurementId: options.measurementId, win, doc }));
   return true;
+}
+
+/**
+ * Applies a "measurement off" choice made in another tab to this one: stops the tag already
+ * on this page and removes its cookies, so the other tab's choice is not undone by this one.
+ */
+export function watchOptOut(win: Window, doc: Document, measurementId: string): void {
+  win.addEventListener('storage', (event) => {
+    if (event.key !== OPT_OUT_KEY || event.newValue !== '1') return;
+    disableProperty(win, measurementId);
+    clearMeasurementCookies(win, doc);
+  });
 }

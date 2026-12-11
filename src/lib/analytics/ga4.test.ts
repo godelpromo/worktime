@@ -9,6 +9,7 @@ import {
   measurementAllowed,
   readOptOut,
   startMeasurement,
+  watchOptOut,
   toGa4Event,
   writeOptOut,
 } from './ga4';
@@ -30,7 +31,10 @@ function fakeBrowser(options: { timeZone?: string; gpc?: boolean; storage?: Reco
       cookieWrites.push(value);
     },
   };
+  const events = new EventTarget();
   const win = {
+    addEventListener: events.addEventListener.bind(events),
+    dispatchEvent: events.dispatchEvent.bind(events),
     navigator: { globalPrivacyControl: options.gpc },
     localStorage: {
       getItem: (key: string) => stored[key] ?? null,
@@ -69,6 +73,12 @@ describe('measurementAllowed', () => {
 
   it('refuses for time zones where consent would be needed first', () => {
     for (const timeZone of ['Europe/Berlin', 'Europe/London', 'Europe/Zurich', 'Atlantic/Reykjavik', 'Atlantic/Canary', 'Asia/Nicosia']) {
+      expect(measurementAllowed({ ...base, timeZone }), timeZone).toBe(false);
+    }
+  });
+
+  it('refuses for the EU regions outside Europe (French overseas regions and Saint Martin)', () => {
+    for (const timeZone of ['America/Cayenne', 'America/Guadeloupe', 'America/Martinique', 'America/Marigot', 'Indian/Reunion', 'Indian/Mayotte']) {
       expect(measurementAllowed({ ...base, timeZone }), timeZone).toBe(false);
     }
   });
@@ -125,7 +135,8 @@ describe('installGa4', () => {
   });
 
   it('lists the EEA countries, the United Kingdom and Switzerland as consent regions', () => {
-    expect(CONSENT_REGIONS).toHaveLength(32);
+    expect(CONSENT_REGIONS).toHaveLength(38);
+    for (const code of ['GF', 'GP', 'MQ', 'MF', 'RE', 'YT']) expect(CONSENT_REGIONS).toContain(code);
     for (const code of ['DE', 'FR', 'IE', 'IS', 'LI', 'NO', 'GB', 'CH']) expect(CONSENT_REGIONS).toContain(code);
     expect(CONSENT_REGIONS).not.toContain('US');
   });
@@ -218,5 +229,29 @@ describe('startMeasurement', () => {
     const { win, doc } = fakeBrowser({ gpc: true });
     startMeasurement({ measurementId: ID, win, doc, timeZone: 'America/Denver' });
     expect((win as unknown as Record<string, unknown>)[`ga-disable-${ID}`]).toBe(true);
+  });
+
+  it('removes Google Analytics cookies left from an earlier visit when measurement is refused', () => {
+    const { win, doc, cookieWrites } = fakeBrowser({ gpc: true, cookie: '_ga=GA1.1.1.1; theme=dark', hostname: 'hourtidy.com' });
+    startMeasurement({ measurementId: ID, win, doc, timeZone: 'America/Denver' });
+    expect(cookieWrites.some((write) => write.startsWith('_ga=;') && write.includes('expires=Thu, 01 Jan 1970'))).toBe(true);
+  });
+});
+
+describe('watchOptOut', () => {
+  it('stops measurement in this tab when another tab turns it off', () => {
+    const { win, doc, cookieWrites } = fakeBrowser({ cookie: '_ga=GA1.1.1.1', hostname: 'hourtidy.com' });
+    watchOptOut(win, doc, ID);
+    win.dispatchEvent(Object.assign(new Event('storage'), { key: OPT_OUT_KEY, newValue: '1' }));
+    expect((win as unknown as Record<string, unknown>)[`ga-disable-${ID}`]).toBe(true);
+    expect(cookieWrites.some((write) => write.startsWith('_ga=;'))).toBe(true);
+  });
+
+  it('ignores other storage changes', () => {
+    const { win, doc } = fakeBrowser({ cookie: '_ga=GA1.1.1.1', hostname: 'hourtidy.com' });
+    watchOptOut(win, doc, ID);
+    win.dispatchEvent(Object.assign(new Event('storage'), { key: 'wtt.timecard', newValue: '{}' }));
+    win.dispatchEvent(Object.assign(new Event('storage'), { key: OPT_OUT_KEY, newValue: null }));
+    expect((win as unknown as Record<string, unknown>)[`ga-disable-${ID}`]).toBeUndefined();
   });
 });
