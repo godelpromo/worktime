@@ -32,6 +32,17 @@ measurement, a marker if the visitor turns measurement off.
 - Vitest for unit tests, Playwright with axe-core for browser and accessibility tests.
 - Cloudflare Workers static assets for hosting (`wrangler.jsonc`, with `wrangler` pinned as a dev dependency). No server code.
 
+## Look and feel
+
+- A warm paper page with white cards, green-black text and one green for anything you can press. Tokens are at
+  the top of `src/styles/global.css`.
+- Two open-licence typefaces (SIL Open Font License 1.1), installed from npm and served from this site, so no
+  font service is contacted: Fraunces for headings and figures, Work Sans for everything else. The two Latin files
+  are preloaded on every page.
+- The home page example card is worked out by `src/lib/time` at build time, so it always matches the calculators.
+- The logo mark is inline in `src/layouts/BaseLayout.astro` and repeated in `public/favicon.svg`.
+- `tests/e2e/design.spec.ts` covers the typefaces, the logo, the home page example and the tool cards.
+
 ## Getting started
 
 Requires Node 22.23 or newer (see `.nvmrc`).
