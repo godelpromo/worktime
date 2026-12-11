@@ -5,6 +5,7 @@ import { toolPath, tools } from '../config/tools';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatClock, formatDecimalHours, formatDuration } from '../lib/time/format';
 import { calculateShift } from '../lib/time/shift';
+import { organizationNode, websiteNode } from '../lib/seo/structuredData';
 
 // The example card is worked out by the calculation module at build time, so it cannot drift from the tools.
 const example = { startMinutes: 9 * 60, endMinutes: 17 * 60 + 30, endDayOffset: 0 as const, breakMinutes: [30] };
@@ -21,10 +22,12 @@ const shown = {
   netMinutes: worked.value.netMinutes,
   decimal: formatDecimalHours(worked.value.netMinutes),
 };
+const identity = { name: site.name, description: site.description, email: site.contactEmail };
+const structuredData = [websiteNode(identity, Astro.site!), organizationNode(identity, Astro.site!)];
 const exampleLabel = `Example: ${shown.start} to ${shown.end} with a ${shown.breakMinutes}-minute unpaid break is ${shown.net}, or ${shown.decimal} decimal hours.`;
 ---
 
-<BaseLayout title="Work Hours, Timecard and Time Calculators" description={site.description} wide>
+<BaseLayout title="Work Hours, Timecard and Time Calculators" description={site.description} wide structuredData={structuredData}>
   <div class="hero" data-testid="hero">
     <div>
       <h1>Work-time calculators that <span class="marked">show their work</span></h1>

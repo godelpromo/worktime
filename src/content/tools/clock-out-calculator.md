@@ -1,6 +1,7 @@
 ---
 title: 'Clock-Out Calculator: When Can I Leave Work?'
 heading: Clock-Out Calculator
+updated: 2026-12-11
 description: Enter your start time, the working time you need and your unpaid breaks to see when to clock out, including when that falls on the next day.
 intro: Find the time you can clock out. Enter when you started, how long you need to work and your planned unpaid breaks.
 related:
@@ -47,6 +48,10 @@ Everything is added in whole minutes. If the sum passes midnight, the result sho
 - The result is arithmetic, not permission. Your schedule and your employer's rules decide when you may leave.
 
 ## Common questions
+
+### What time do I clock out for an 8-hour day?
+
+Add 8 hours plus your unpaid breaks to your start time. If you start at 8:00 AM and take a 30-minute unpaid lunch, you clock out at 4:30 PM.
 
 ### Does the target include my lunch break?
 

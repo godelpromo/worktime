@@ -144,4 +144,25 @@ describe('worked examples match the engine', () => {
       `Period total: ${(week * 2).toLocaleString('en-US')} minutes, which is ${formatDuration(week * 2)}, or ${formatDecimalHours(week * 2, 2)} decimal hours.`,
     );
   });
+
+  it('answer-first questions', () => {
+    const shift = unwrap(calculateShift({ startMinutes: at(9, 0), endMinutes: at(17, 30), endDayOffset: 0, breakMinutes: [30] }));
+    expect(content('work-hours-calculator')).toContain(
+      `that is ${formatDuration(shift.grossMinutes)} minus 0:30, which is ${formatDuration(shift.netMinutes)}, or ${formatDecimalHours(shift.netMinutes, 2)} decimal hours.`,
+    );
+
+    const decimal = content('decimal-hours-converter');
+    expect(decimal).toContain(`45 ÷ 60 = ${formatDecimalHours(45, 2)} hours, so 7 hours 45 minutes is ${formatDecimalHours(465, 2)} hours.`);
+    expect(decimal).toContain(`15 minutes is ${formatDecimalHours(15, 2)} hours.`);
+    expect(decimal).toContain(`30 minutes, which is ${formatDecimalHours(30, 2)}, and 45 minutes, which is ${formatDecimalHours(45, 2)}.`);
+
+    const night = unwrap(calculateShift({ startMinutes: at(22, 0), endMinutes: at(6, 30), endDayOffset: 1, breakMinutes: [] }));
+    expect(content('overnight-shift-calculator')).toContain(`10:00 PM to 6:30 AM is 30:30 − 22:00 = ${formatDuration(night.grossMinutes)}.`);
+
+    const day = unwrap(calculateClockOut({ startMinutes: at(8, 0), targetWorkMinutes: 480, breakMinutes: [30] }));
+    expect(content('clock-out-calculator')).toContain(`you clock out at ${formatClock(day.endMinutesOfDay, '12h')}.`);
+
+    const total = unwrap(sumDurations([at(3, 45), at(2, 30)].map((minutes) => ({ minutes, sign: '+' as const }))));
+    expect(content('time-duration-calculator')).toContain(`3:45 + 2:30 is 5 hours 75 minutes, which is ${formatDuration(total.totalMinutes)}.`);
+  });
 });

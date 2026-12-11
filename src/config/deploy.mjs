@@ -39,6 +39,11 @@ export function headersFile({ isProduction }) {
     '  Permissions-Policy: geolocation=(), microphone=(), camera=()',
     ...(isProduction ? [] : ['  X-Robots-Tag: noindex']),
     '',
+    // The full-text copy for AI assistants repeats the tool pages; keep it out of search results
+    // so the pages themselves rank. Crawlers and assistants can still fetch and read it.
+    '/llms-full.txt',
+    '  X-Robots-Tag: noindex',
+    '',
     '/_astro/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',

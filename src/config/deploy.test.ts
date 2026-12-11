@@ -34,7 +34,11 @@ describe('headersFile', () => {
     expect(global).toContain('  X-Content-Type-Options: nosniff');
   });
 
-  it('production sends noindex only on workers.dev hostnames', () => {
+  it('production keeps the llms-full.txt copy out of search results', () => {
+    expect(headersFile({ isProduction: true })).toContain('/llms-full.txt\n  X-Robots-Tag: noindex\n');
+  });
+
+  it('production sends noindex on workers.dev hostnames but not on pages', () => {
     const text = headersFile({ isProduction: true });
     const lines = text.split('\n');
     const global = lines.slice(lines.indexOf('/*') + 1, lines.indexOf('', lines.indexOf('/*')));

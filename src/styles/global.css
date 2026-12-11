@@ -457,6 +457,12 @@ main {
   color: var(--color-muted);
 }
 
+.page-updated {
+  margin-top: var(--space-6);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
 .prose table {
   width: 100%;
   border-collapse: collapse;

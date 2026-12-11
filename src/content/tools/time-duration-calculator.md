@@ -1,6 +1,7 @@
 ---
-title: 'Add or Subtract Time: Hours and Minutes Calculator'
+title: 'Add or Subtract Time: Hours and Minutes Totals'
 heading: Add or Subtract Time
+updated: 2026-12-11
 description: Add and subtract hours and minutes to get one total. Durations can be longer than 24 hours, and the total is shown as h:mm, minutes and decimal hours.
 intro: Add up a list of durations, subtract others, and get one signed total in hours and minutes, total minutes and decimal hours.
 related:
@@ -47,6 +48,10 @@ Because the sum is done in minutes and converted once at the end, the decimal to
 - The total can be negative. The shift and timecard tools never return negative hours; this general tool does.
 
 ## Common questions
+
+### How do I add hours and minutes together?
+
+Add the hours and the minutes separately, then turn every 60 minutes into an hour. 3:45 + 2:30 is 5 hours 75 minutes, which is 6:15.
 
 ### Can I add clock times, such as 9:00 AM to 5:00 PM?
 

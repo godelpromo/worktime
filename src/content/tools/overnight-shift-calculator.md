@@ -1,6 +1,7 @@
 ---
 title: 'Overnight Shift Calculator: Hours Across Midnight'
 heading: Overnight Shift Calculator
+updated: 2026-12-11
 description: Calculate hours for a night shift that crosses midnight. See the start and end day, time before and after midnight, unpaid breaks, and net hours in decimal.
 intro: For shifts that start on one day and end on the next. The end is treated as next-day by default, and the result shows how much of the shift fell before and after midnight.
 related:
@@ -49,6 +50,10 @@ A shift that ends exactly at midnight ends at 12:00 AM (00:00) on the next day. 
 - No night-shift premiums, pay or overtime are calculated.
 
 ## Common questions
+
+### How do I calculate hours for a shift that crosses midnight?
+
+Add 24 hours to the end time, then subtract the start time. 10:00 PM to 6:30 AM is 30:30 − 22:00 = 8:30. Then subtract any unpaid breaks.
 
 ### Which day do the hours belong to?
 

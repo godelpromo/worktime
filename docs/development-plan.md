@@ -161,6 +161,7 @@ Technical deliverables:
 - A sitemap listing public canonical pages, plus production robots configuration.
 - Tool-to-tool internal links where the next task is relevant.
 - Breadcrumb structured data where it matches visible navigation. Do not promise FAQ or software rich results.
+  (Updated 2026-12-11 at the owner's request: pages also carry WebSite, Organization, WebPage, HowTo and FAQPage data built from the visible copy, for Bing and AI answer engines. No SoftwareApplication data, since there are no ratings to support it.)
 - A real 404 response, redirects for retired routes, and no indexable saved-input or print variants.
 - Preview environments protected from public access where practical, with noindex headers as an additional indexing control. Remove preview restrictions only from the production deployment.
 - Search Console ownership verification, sitemap submission, and inspection of representative production pages.

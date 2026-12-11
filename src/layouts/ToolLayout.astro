@@ -7,6 +7,8 @@ import { getEntry, render } from 'astro:content';
 import AdSlot from '../components/AdSlot.astro';
 import ToolIcon from '../components/ToolIcon.astro';
 import { toolBySlug, toolPath } from '../config/tools';
+import { extractQuestions, extractSteps } from '../lib/seo/markdown';
+import { displayDate, faqNode, howToNode, isoDate, toolNodes, type JsonLdNode } from '../lib/seo/structuredData';
 import BaseLayout from './BaseLayout.astro';
 
 interface Props {
@@ -20,6 +22,16 @@ const entry = await getEntry('tools', slug);
 if (!entry) throw new Error(`Missing content for ${slug}`);
 const { Content } = await render(entry);
 const related = entry.data.related.map(toolBySlug);
+
+// Structured data comes from the same Markdown the page shows: the steps under "How to use it"
+// and the questions under "Common questions".
+const pageUrl = new URL(toolPath(tool), Astro.site).href;
+const markdown = entry.body ?? '';
+const structuredData = [
+  ...toolNodes({ name: tool.name, description: entry.data.description, url: pageUrl, updated: entry.data.updated }, Astro.site!),
+  howToNode(`${tool.name}: how to use it`, extractSteps(markdown), pageUrl),
+  faqNode(extractQuestions(markdown), pageUrl),
+].filter((node): node is JsonLdNode => node !== null);
 ---
 
 <BaseLayout
@@ -28,6 +40,7 @@ const related = entry.data.related.map(toolBySlug);
   breadcrumb={[{ name: tool.name, path: toolPath(tool) }]}
   wide={wide}
   toolPage
+  structuredData={structuredData}
 >
   <h1>{entry.data.heading}</h1>
   <p class="lede no-print">{entry.data.intro}</p>
@@ -47,6 +60,7 @@ const related = entry.data.related.map(toolBySlug);
     <slot name="before-content" />
     <Content />
     <slot name="after-content" />
+    <p class="page-updated">Updated <time datetime={isoDate(entry.data.updated)}>{displayDate(entry.data.updated)}</time></p>
   </div>
 
   <AdSlot placement="in-content" />

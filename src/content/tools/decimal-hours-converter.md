@@ -1,6 +1,7 @@
 ---
-title: 'Decimal Hours Converter: Minutes to Decimal and Back'
+title: 'Decimal Hours Converter: Minutes to Decimal'
 heading: Decimal Hours Converter
+updated: 2026-12-11
 description: Convert hours and minutes to decimal hours, or decimal hours back to hours and minutes. Shows two and four decimal places and says when a value was rounded.
 intro: Convert between hours and minutes (7:45) and decimal hours (7.75) in either direction. Any rounding is stated beside the result.
 related:
@@ -41,6 +42,14 @@ The arithmetic is done with whole numbers rather than binary fractions, so a val
 - Negative values are not accepted here. The [add or subtract time](/time-duration-calculator/) tool can produce negative totals.
 
 ## Common questions
+
+### How do I convert minutes to decimal hours?
+
+Divide the minutes by 60. 45 minutes is 45 ÷ 60 = 0.75 hours, so 7 hours 45 minutes is 7.75 hours. To go back, multiply the decimal part by 60: 0.75 × 60 = 45 minutes.
+
+### What is 15 minutes in decimal hours?
+
+15 minutes is 0.25 hours. The other quarter hours are 30 minutes, which is 0.50, and 45 minutes, which is 0.75. The minutes-to-decimal table on this page lists other common values.
 
 ### Is 7.5 hours the same as 7:50?
 

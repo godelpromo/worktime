@@ -1,6 +1,7 @@
 ---
 title: How Calculations Work
 heading: How calculations work
+updated: 2026-12-11
 description: The exact rules behind every calculator on this site, including time parsing, overnight shifts, unpaid breaks, decimal rounding, calendar dates and limits.
 ---
 

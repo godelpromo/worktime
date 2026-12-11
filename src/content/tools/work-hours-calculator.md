@@ -1,6 +1,7 @@
 ---
 title: 'Work Hours Calculator: Hours Worked Minus Breaks'
 heading: Work Hours Calculator
+updated: 2026-12-11
 description: Enter a start time, an end time and unpaid breaks to get the hours worked in one shift, in hours and minutes and in decimal hours, with every step shown.
 intro: Work out the hours for one shift. Enter when you started, when you finished and any unpaid breaks, and get the net time in hours and minutes and in decimal hours.
 related:
@@ -49,6 +50,10 @@ The hours-and-minutes result is that minute total written as h:mm. The decimal r
 
 ## Common questions
 
+### How do I calculate hours worked in a shift?
+
+Subtract the start time from the end time, then subtract unpaid breaks. For 9:00 AM to 5:30 PM with a 30-minute lunch, that is 8:30 minus 0:30, which is 8:00, or 8.00 decimal hours. If the shift ends the next day, add 24 hours to the end time first.
+
 ### Does the calculator round to the nearest quarter hour?
 
 No. It keeps exact minutes. If your employer rounds punches, apply their rule yourself; rounding rules differ between workplaces and are outside what this tool does.
@@ -59,7 +64,7 @@ Because it is ambiguous. 9:00 to 8:00 could be a 23-hour shift or a mistyped tim
 
 ### What is the difference between 7:35 and 7.58?
 
-They are the same amount of time written two ways. 7:35 is 7 hours 35 minutes. 7.58 is the decimal form, 7 and 58 hundredths of an hour, which payroll systems often want. Use the [decimal hours converter](/decimal-hours-converter/) to move between them.
+They are the same amount of time written two ways, with the decimal rounded. 7:35 is 7 hours 35 minutes. 7.58 is the decimal form rounded to two places (7.5833 exactly), which payroll systems often want. Use the [decimal hours converter](/decimal-hours-converter/) to move between them.
 
 ### Can I total a whole week or pay period?
 
