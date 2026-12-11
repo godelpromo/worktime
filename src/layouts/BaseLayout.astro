@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { PUBLIC_DEPLOY_ENV } from 'astro:env/client';
 import { currentAds as ads } from '../config/currentAds';
+import { currentAnalytics } from '../config/currentAnalytics';
 import { assertReadyForProduction, site } from '../config/site';
 import { toolPath, tools } from '../config/tools';
 
@@ -33,6 +34,8 @@ if (isProduction) assertReadyForProduction();
 
 // Only pages with reserved ad slots load the ad script; policy, error and index pages never do.
 const adScriptClient = toolPage && ads.active ? ads.client : null;
+// The measurement script is part of the page only when this build has a Google Analytics property.
+const measured = currentAnalytics.active;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const fullTitle = Astro.url.pathname === '/' ? `${site.name}: ${title}` : `${title} | ${site.name}`;
@@ -77,6 +80,13 @@ const breadcrumbJsonLd =
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adScriptClient}`}
           crossorigin="anonymous"
         />
+      )
+    }
+    {
+      measured && (
+        <script>
+          import '../scripts/measurement';
+        </script>
       )
     }
   </head>

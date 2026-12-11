@@ -1,10 +1,11 @@
 # HourTidy
 
-A free static site with six work-time calculators, for [hourtidy.com](https://hourtidy.com). The domain is
-registered; the site has not been deployed to it yet.
+A free static site with six work-time calculators, live at [hourtidy.com](https://hourtidy.com) since
+December 10, 2026.
 
 The owner's plan is in [docs/development-plan.md](docs/development-plan.md). This repository implements its
-engineering scope. Deploying and opening ad or analytics accounts are owner steps and have not been done.
+engineering scope. Opening the Google Analytics, Search Console and ad accounts are owner steps; see
+Analytics, Search engines and Ads below for what each one needs.
 
 ## What is here
 
@@ -20,13 +21,13 @@ engineering scope. Deploying and opening ad or analytics accounts are owner step
 Supporting pages: `/`, `/how-calculations-work/`, `/about/`, `/privacy/`, `/terms/`, `/contact/`, and a 404 page.
 
 Everything is computed in the browser. Nothing a visitor types is sent anywhere, placed in a URL, or logged.
-Two things are kept in the browser's `localStorage` and nowhere else: the timecard draft, only after the
-visitor ticks "Remember this timesheet on this device", and the 12-hour or 24-hour entry choice, saved when it
-is changed.
+The browser's `localStorage` holds the timecard draft, only after the visitor ticks "Remember this timesheet
+on this device", the 12-hour or 24-hour entry choice, saved when it is changed, and, on a build with
+measurement, a marker if the visitor turns measurement off.
 
 ## Stack
 
-- [Astro](https://astro.build) 7, static output. Each tool page hydrates one React island; other pages ship no JavaScript.
+- [Astro](https://astro.build) 7, static output. Each tool page hydrates one React island; other pages ship no JavaScript, apart from one small measurement script when measurement is configured.
 - A pure TypeScript calculation engine in `src/lib/time/`. All arithmetic is in whole minutes and never uses `Date`.
 - Vitest for unit tests, Playwright with axe-core for browser and accessibility tests.
 - Cloudflare Workers static assets for hosting (`wrangler.jsonc`, with `wrangler` pinned as a dev dependency). No server code.
@@ -57,7 +58,7 @@ src/lib/storage/     optional local timecard draft
 src/lib/analytics/   event allow-list (no vendor wired in)
 src/components/      calculators (React) and page components (Astro)
 src/content/         the written content for each tool page
-src/config/          site details, tool registry, ads flag
+src/config/          site details, tool registry, ads and measurement flags
 src/pages/           routes
 tests/e2e/           browser, accessibility, privacy, and SEO tests
 ```
@@ -75,9 +76,10 @@ Build-time environment variables (see `.env.example`):
 | `PUBLIC_ADSENSE_CLIENT` | unset | Publisher ID issued by AdSense (`ca-pub-…`) |
 | `PUBLIC_ADSENSE_SLOT_BELOW_TOOL` | unset | Ad unit ID for the slot under the tool |
 | `PUBLIC_ADSENSE_SLOT_IN_CONTENT` | unset | Ad unit ID for the slot in the page content |
+| `PUBLIC_GA4_MEASUREMENT_ID` | unset | Google Analytics 4 measurement ID (`G-…`); turns measurement on (see Analytics) |
 
 Any build that is not `production` adds `noindex` to every page and response, disallows crawling in
-`robots.txt`, and keeps ads off.
+`robots.txt`, and keeps ads and measurement off.
 
 ## Site details still to fill in
 
@@ -105,9 +107,19 @@ SITE_URL=https://hourtidy.com PUBLIC_DEPLOY_ENV=production npm run build
 CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler deploy
 ```
 
-This needs a Wrangler login (`npx wrangler login`) or a `CLOUDFLARE_API_TOKEN` for the Cloudflare account
-that holds the `hourtidy.com` zone. `wrangler.jsonc` attaches the Worker to `hourtidy.com` and
-`www.hourtidy.com` as custom domains; canonical links point to the apex.
+Add `PUBLIC_GA4_MEASUREMENT_ID=G-…` to the build command once a Google Analytics property exists.
+
+This needs a Wrangler login for the Cloudflare account that holds the `hourtidy.com` zone, or a
+`CLOUDFLARE_API_TOKEN` for it. On a machine that is already logged in to a different Cloudflare user,
+`npx wrangler login` would replace that login. Use a named profile instead, which leaves it alone:
+
+```sh
+npx wrangler auth create hourtidy     # once; sign in as the user that owns the zone
+CLOUDFLARE_ACCOUNT_ID=<account id> npx wrangler deploy --profile hourtidy
+```
+
+`wrangler.jsonc` attaches the Worker to `hourtidy.com` and `www.hourtidy.com` as custom domains; canonical
+links point to the apex.
 
 `npx wrangler` uses the version pinned in `package.json`. `npx wrangler deploy --dry-run` checks the
 configuration without publishing anything.
@@ -145,19 +157,66 @@ account.
 
 ## Analytics
 
-No analytics vendor is installed. `src/lib/analytics/events.ts` defines the only four events the site may
-send (`tool_used`, `result_copied`, `export_requested`, `validation_error`), built from fixed identifiers.
-Times, dates, names, and totals cannot be included. To add a vendor, register a sink with
-`setAnalyticsSink`, set `vendors.analytics` in `src/config/site.ts`, and update the Privacy page.
+Measurement uses Google Analytics 4 and is off until `PUBLIC_GA4_MEASUREMENT_ID` is set on a production
+build. Preview and test builds never load it. No property has been created yet.
+
+What is sent, when it is on:
+
+- The page view that the Google tag records on load. Page addresses never contain calculator inputs.
+- The four events defined in `src/lib/analytics/events.ts` (`tool_used`, `result_copied`,
+  `export_requested`, `validation_error`). Each carries a tool identifier, and where it applies an export
+  format or an error category, from fixed lists. Times, dates, names and totals cannot be included.
+
+Who is not measured (`src/lib/analytics/ga4.ts`). For these visitors nothing is loaded from Google:
+
+- A browser that sends the Global Privacy Control signal.
+- A device set to a European time zone. There is no consent banner, so visitors who would have to be asked
+  first are left out. As a second safeguard, Google's consent mode is told to deny analytics storage in
+  the EEA, the United Kingdom and Switzerland.
+- A visitor who pressed "Turn off measurement in this browser" on the Privacy page. That also removes the
+  Google Analytics cookies.
+
+Advertising uses of the data are denied for everyone (`ad_storage`, `ad_user_data`, `ad_personalization`,
+Google signals and ad personalization signals are all off).
+
+Owner steps to turn it on:
+
+1. In Google Analytics, create a property for HourTidy with a web data stream for `https://hourtidy.com`,
+   and copy its measurement ID (`G-…`).
+2. In the stream's enhanced measurement settings, keep page views and turn the rest off, above all form
+   interactions. The plan rules out form capture, and that switch exists only in the Google Analytics
+   settings, not in this code.
+3. Leave Google signals off for the property.
+4. Register `tool`, `format` and `category` as event-scoped custom dimensions, so the event details show in
+   reports. Mark `tool_used` and `export_requested` as key events if you want them counted as conversions.
+5. Update `policiesUpdated` in `src/config/site.ts`, because the Privacy page changes when measurement is
+   on, then build with `PUBLIC_GA4_MEASUREMENT_ID` set and deploy.
+
+When ads are turned on later, the certified consent message from the ad network should take over consent
+for European visitors, and the time-zone rule can then be replaced by its signal.
+
+## Search engines
+
+These are owner steps in Google and Microsoft accounts. Nothing in the code depends on them.
+
+1. In Google Search Console, add `hourtidy.com` as a domain property. It gives a TXT record; add it to the
+   `hourtidy.com` zone in the Cloudflare dashboard under DNS, then press Verify.
+2. Submit `https://hourtidy.com/sitemap-index.xml` under Sitemaps.
+3. Use URL inspection on the home page and one calculator page to confirm they can be indexed.
+4. Optional: in Bing Webmaster Tools, import the site from Search Console.
 
 ## What has been tested
 
 - Unit tests cover every case in the plan's Section 4 table, plus invariants, pasted and malformed input,
-  CSV escaping, local-save failure modes, the analytics allow-list, the ads flag, the production guards and
+  CSV escaping, local-save failure modes, the analytics allow-list, the measurement rules, the ads flag, the production guards and
   `_headers` and `robots.txt` rules, and the worked examples in the page content.
 - Browser tests run each tool end to end on desktop Chromium and a phone-sized Chromium viewport, including
   keyboard use, error handling, print to one page on Letter and A4, CSV download, local save and restore,
   blocked or corrupted storage, time zones, no-JavaScript pages, and that no input leaves the page.
+- Measurement tests (`tests/e2e/measurement.spec.ts`) run against a second build made the way production is,
+  with a made-up property ID and every Google address stubbed. They check what is queued for Google, that
+  nothing typed or calculated is in it, who is not measured, the opt-out on the Privacy page, and that a
+  blocked Google script does not break a tool. They have not been run against a real property.
 - axe-core scans every page and the result, error, and dialog states against WCAG 2.2 A and AA rules.
 - Each tool route stays under 150 KB of compressed first-party JavaScript.
 

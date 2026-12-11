@@ -6,6 +6,14 @@ import { ALL_PATHS, SUPPORT_PATHS, TOOL_PATHS } from './helpers';
 const ORIGIN = 'https://example.com';
 
 test.describe('static HTML and metadata', () => {
+  test('no word runs into a link or other inline element without a space', async ({ request }) => {
+    for (const path of ALL_PATHS) {
+      const html = await (await request.get(path)).text();
+      const glued = html.match(/[A-Za-z,.;:]<(?:a|strong|em|code)[ >][^<]{0,30}|<\/(?:a|strong|em|code)>[A-Za-z][^<]{0,30}/g) ?? [];
+      expect(glued, `${path}`).toEqual([]);
+    }
+  });
+
   test('every page has one H1, a unique title and description, and a self-referencing canonical', async ({ request }) => {
     const titles = new Set<string>();
     const descriptions = new Set<string>();

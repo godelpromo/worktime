@@ -59,6 +59,7 @@ export default defineConfig({
       PUBLIC_ADSENSE_CLIENT: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_ADSENSE_SLOT_BELOW_TOOL: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_ADSENSE_SLOT_IN_CONTENT: envField.string({ context: 'client', access: 'public', optional: true }),
+      PUBLIC_GA4_MEASUREMENT_ID: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
 });

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:measured": "SITE_URL=https://hourtidy.com PUBLIC_DEPLOY_ENV=production PUBLIC_GA4_MEASUREMENT_ID=G-TEST00E2E1 astro build --outDir dist-measured",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",

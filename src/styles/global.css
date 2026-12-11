@@ -30,6 +30,11 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* The hidden attribute must win over display rules such as .button's inline-flex. */
+[hidden] {
+  display: none !important;
+}
+
 *,
 *::before,
 *::after {
@@ -1103,4 +1108,16 @@ dialog h2 {
     color: inherit;
     text-decoration: none;
   }
+}
+
+.measurement-choice {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.measurement-choice p {
+  margin: 0 0 var(--space-3);
 }
