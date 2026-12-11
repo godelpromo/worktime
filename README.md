@@ -138,10 +138,12 @@ discarding old drafts.
 
 Ads are off. `src/config/ads.ts` turns them on only when all of these are true: the build is `production`,
 `PUBLIC_ADS_ENABLED=true`, `PUBLIC_ADS_CONSENT_CONFIRMED=true`, `PUBLIC_ADSENSE_CLIENT` is a real publisher
-ID, and at least one slot has its ad unit ID. No publisher ID is committed and none should be invented;
-sample IDs from documentation are rejected.
+ID, and at least one slot has its ad unit ID. The publisher ID appears only in `public/ads.txt` (it is
+public by design); ad slots stay off until the variables are set. No ID should be invented, and sample IDs
+from documentation are rejected.
 
-When the AdSense account is approved:
+The site was added to the owner's AdSense account on December 10, 2026 and is waiting for Google's site
+review. When the site is approved:
 
 1. Set up a Google-certified consent message for visitors in the EEA, the UK, and Switzerland (AdSense has
    one under Privacy & messaging) and check how it behaves when consent is accepted, declined, and blocked.
@@ -150,7 +152,9 @@ When the AdSense account is approved:
 2. Keep **Auto ads off** in the AdSense account. The site reserves two slots, below the tool and in the page
    content. Auto ads could place ads between a form and its result, which the plan rules out.
 3. Set the AdSense variables in the production build settings.
-4. Add `public/ads.txt` with the exact line AdSense issues. Do not add it earlier.
+4. `public/ads.txt` holds the exact line AdSense issued on December 10, 2026 for the owner's publisher
+   account. It is also how AdSense verifies ownership of the site, so no ad script is needed for that.
+   Change it only to match what the AdSense account shows.
 
 The ad script loads only on calculator pages, never on the policy, contact, home, or 404 pages. Slots are
 hidden in print. The ads-on markup has unit tests for its rules but has not been run against a live AdSense

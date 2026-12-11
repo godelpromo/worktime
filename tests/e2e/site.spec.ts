@@ -93,6 +93,13 @@ test.describe('static HTML and metadata', () => {
 });
 
 test.describe('crawling controls', () => {
+  test('ads.txt carries exactly the line AdSense issued for this publisher', async ({ request }) => {
+    const response = await request.get('/ads.txt');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('text/plain');
+    expect(await response.text()).toBe('google.com, pub-6626949046984452, DIRECT, f08c47fec0942fa0\n');
+  });
+
   test('the sitemap lists exactly the public canonical pages', async ({ request }) => {
     const index = await (await request.get('/sitemap-index.xml')).text();
     expect(index).toContain(`${ORIGIN}/sitemap-0.xml`);
