@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig, envField } from 'astro/config';
 import { loadEnv } from 'vite';
 import { headersFile, isUsableProductionOrigin } from './src/config/deploy.mjs';
+import { contentLastModified } from './src/config/lastmod.mjs';
 
 const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 
@@ -14,6 +15,8 @@ const deployEnv = env.PUBLIC_DEPLOY_ENV ?? 'preview';
 const isProduction = deployEnv === 'production';
 const PLACEHOLDER_SITE = 'https://example.com';
 const site = env.SITE_URL ?? PLACEHOLDER_SITE;
+/** Sitemap lastmod dates from the Markdown front matter; pages without one (policies, contact) are listed without a date. */
+const lastModified = contentLastModified(fileURLToPath(new URL('./src/content', import.meta.url)));
 
 if (isProduction && !isUsableProductionOrigin(env.SITE_URL)) {
   throw new Error(
@@ -43,7 +46,13 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [
     react(),
-    sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/404') }),
+    sitemap({
+      filter: (page) => !new URL(page).pathname.startsWith('/404'),
+      serialize: (item) => {
+        const updated = lastModified.get(new URL(item.url).pathname);
+        return updated ? { ...item, lastmod: updated } : item;
+      },
+    }),
     cloudflareHeaders(),
   ],
   env: {

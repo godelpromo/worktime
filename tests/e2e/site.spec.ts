@@ -26,7 +26,7 @@ test.describe('static HTML and metadata', () => {
 
       const title = /<title>([^<]+)<\/title>/.exec(html)?.[1] ?? '';
       expect(title, path).toContain('HourTidy');
-      expect(title.length, `${path} title length`).toBeLessThanOrEqual(75);
+      expect(title.length, `${path} title length`).toBeLessThanOrEqual(60);
       expect(titles.has(title), `duplicate title on ${path}`).toBe(false);
       titles.add(title);
 
@@ -55,18 +55,69 @@ test.describe('static HTML and metadata', () => {
     }
   });
 
-  test('breadcrumb structured data matches the visible breadcrumb', async ({ page }) => {
+  test('structured data: one JSON-LD block whose breadcrumb matches the visible one', async ({ page }) => {
     for (const path of TOOL_PATHS) {
       await page.goto(path);
-      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}');
-      expect(data['@type']).toBe('BreadcrumbList');
+      const scripts = page.locator('script[type="application/ld+json"]');
+      expect(await scripts.count(), path).toBe(1);
+      const graph: Record<string, any>[] = JSON.parse((await scripts.textContent()) ?? '{}')['@graph'];
+      const types = graph.map((node) => node['@type']);
+      expect(types, path).toEqual(expect.arrayContaining(['WebPage', 'WebApplication', 'HowTo', 'FAQPage', 'BreadcrumbList']));
+
+      const breadcrumb = graph.find((node) => node['@type'] === 'BreadcrumbList')!;
       const visible = await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('listitem').allInnerTexts();
-      expect(data.itemListElement.map((item: { name: string }) => item.name)).toEqual(visible.map((text) => text.trim()));
-      expect(data.itemListElement[0].item).toBe(`${ORIGIN}/`);
-      expect(data.itemListElement[1].item).toBe(`${ORIGIN}${path}`);
-      // No FAQ or software rich-result markup is claimed.
-      expect(await page.locator('script[type="application/ld+json"]').count()).toBe(1);
+      expect(breadcrumb.itemListElement.map((item: { name: string }) => item.name)).toEqual(visible.map((text) => text.trim()));
+      expect(breadcrumb.itemListElement[0].item).toBe(`${ORIGIN}/`);
+      expect(breadcrumb.itemListElement[1].item).toBe(`${ORIGIN}${path}`);
+
+      // Every FAQ question is a visible heading on the page (the page shows typographic apostrophes), and no ratings are claimed.
+      const faq = graph.find((node) => node['@type'] === 'FAQPage')!;
+      const headings = (await page.locator('main h3').allInnerTexts()).map((text) => text.trim().replace(/[\u2018\u2019]/g, "'"));
+      for (const item of faq.mainEntity) expect(headings, path).toContain(item.name);
+      expect(JSON.stringify(graph)).not.toContain('aggregateRating');
+
+      // The modified date in the data is the one shown on the page.
+      const webPage = graph.find((node) => node['@type'] === 'WebPage')!;
+      await expect(page.locator(`.page-updated time[datetime="${webPage.dateModified}"]`)).toBeVisible();
     }
+  });
+
+  test('the home page describes the site and its publisher', async ({ page }) => {
+    await page.goto('/');
+    const graph: Record<string, any>[] = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}')['@graph'];
+    expect(graph.map((node) => node['@type'])).toEqual(['WebSite', 'Organization']);
+    expect(graph[0]?.url).toBe(`${ORIGIN}/`);
+  });
+
+  test('every page has a share image and card tags', async ({ request }) => {
+    for (const path of ALL_PATHS) {
+      const html = await (await request.get(path)).text();
+      expect(html, path).toContain(`<meta property="og:image" content="${ORIGIN}/og.png"`);
+      expect(html, path).toContain('<meta name="twitter:card" content="summary_large_image"');
+    }
+    const image = await request.get('/og.png');
+    expect(image.status()).toBe(200);
+    expect(image.headers()['content-type']).toContain('image/png');
+    expect((await request.get('/logo.png')).status()).toBe(200);
+  });
+
+  test('llms.txt lists every tool, and llms-full.txt carries their text with absolute links', async ({ request }) => {
+    const index = await (await request.get('/llms.txt')).text();
+    expect(index).toMatch(/^# HourTidy\n\n> /);
+    for (const path of TOOL_PATHS) expect(index, path).toContain(`](${ORIGIN}${path})`);
+
+    const full = await (await request.get('/llms-full.txt')).text();
+    for (const path of TOOL_PATHS) expect(full, path).toContain(`URL: ${ORIGIN}${path}`);
+    expect(full).toContain('#### How do I convert minutes to decimal hours?');
+    expect(full).not.toMatch(/\]\(\//);
+  });
+
+  test('the sitemap gives tool pages a last-modified date', async ({ request }) => {
+    const sitemap = await (await request.get('/sitemap-0.xml')).text();
+    for (const path of TOOL_PATHS) {
+      expect(sitemap, path).toMatch(new RegExp(`<loc>${ORIGIN}${path}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}`));
+    }
+    expect(sitemap).not.toContain('llms');
   });
 
   test('the home page links to all six tools', async ({ page }) => {

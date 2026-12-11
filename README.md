@@ -225,7 +225,26 @@ These are owner steps in Google and Microsoft accounts. Nothing in the code depe
    `hourtidy.com` zone in the Cloudflare dashboard under DNS, then press Verify.
 2. Submit `https://hourtidy.com/sitemap-index.xml` under Sitemaps.
 3. Use URL inspection on the home page and one calculator page to confirm they can be indexed.
-4. Optional: in Bing Webmaster Tools, import the site from Search Console.
+4. In Bing Webmaster Tools, import the site from Search Console. ChatGPT search and Copilot draw on Bing's index.
+5. In the Cloudflare dashboard for `hourtidy.com`, open AI Crawl Control and check what it blocks. Domains added after
+   September 15, 2026 block AI "Agent" and "Training" crawlers on pages that show ads by default, which would hide the
+   calculator pages from assistants such as ChatGPT and Perplexity once ads run. Allowing Search and Agent crawlers
+   keeps the site citable.
+6. Optional: turn on Crawler Hints (Caching > Configuration) so Cloudflare reports changed pages to Bing over IndexNow.
+
+### What the pages give search and answer engines
+
+- One JSON-LD block per page. The home page has `WebSite` and `Organization`. Each calculator page has `WebPage`
+  (with `dateModified`), a free `WebApplication`, `HowTo` built from its "How to use it" list, `FAQPage` built from
+  its "Common questions", and the `BreadcrumbList`. The HowTo and FAQ text is read from the page's Markdown
+  (`src/lib/seo/markdown.ts`), so it always matches what is shown. No ratings or reviews are claimed. Google shows
+  FAQ and HowTo rich results only for a few kinds of site, so expect no change in how Google displays results.
+- Every Markdown page has an `updated:` date. It is shown at the foot of the page, used as `dateModified`, and
+  becomes the sitemap `lastmod` (`src/config/lastmod.mjs`). Change it whenever the copy changes.
+- `/llms.txt` lists the tools and the shared rules; `/llms-full.txt` has the full copy of every tool page.
+- `public/og.png` (share image) and `public/logo.png` are drawn by `node scripts/make-share-images.mjs`; run it
+  again after a brand change.
+- Titles are capped at 49 characters before " | HourTidy", so search results show them whole.
 
 ## What has been tested
 

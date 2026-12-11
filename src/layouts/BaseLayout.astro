@@ -7,6 +7,7 @@ import { currentAds as ads } from '../config/currentAds';
 import { currentAnalytics } from '../config/currentAnalytics';
 import { assertReadyForProduction, site } from '../config/site';
 import { toolPath, tools } from '../config/tools';
+import { breadcrumbNode, jsonLdScript, type JsonLdNode } from '../lib/seo/structuredData';
 
 interface Crumb {
   name: string;
@@ -27,9 +28,20 @@ interface Props {
   noCanonical?: boolean;
   /** Calculator pages only: load the ad script (when ads are on) and add the printed attribution line. */
   toolPage?: boolean;
+  /** schema.org nodes for this page. The breadcrumb node is added here from `breadcrumb`. */
+  structuredData?: JsonLdNode[];
 }
 
-const { title, description, breadcrumb = [], noindex = false, wide = false, noCanonical = false, toolPage = false } = Astro.props;
+const {
+  title,
+  description,
+  breadcrumb = [],
+  noindex = false,
+  wide = false,
+  noCanonical = false,
+  toolPage = false,
+  structuredData = [],
+} = Astro.props;
 
 const isProduction = PUBLIC_DEPLOY_ENV === 'production';
 if (isProduction) assertReadyForProduction();
@@ -47,19 +59,11 @@ const brandEnd = site.name.slice(brandSplit);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const fullTitle = Astro.url.pathname === '/' ? `${site.name}: ${title}` : `${title} | ${site.name}`;
 const trail: Crumb[] = [{ name: 'Home', path: '/' }, ...breadcrumb];
-const breadcrumbJsonLd =
-  breadcrumb.length > 0
-    ? JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: trail.map((crumb, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: crumb.name,
-          item: new URL(crumb.path, Astro.site).href,
-        })),
-      })
-    : null;
+// One JSON-LD block per page: the page's own nodes plus the breadcrumb that matches the visible one.
+const graph: JsonLdNode[] = [...structuredData, ...(breadcrumb.length > 0 ? [breadcrumbNode(trail, Astro.site!)] : [])];
+const jsonLd = graph.length > 0 ? jsonLdScript(graph) : null;
+// One share image for every page (1200 x 630), made by scripts/make-share-images.mjs.
+const shareImage = new URL('/og.png', Astro.site).href;
 ---
 
 <!doctype html>
@@ -76,12 +80,21 @@ const breadcrumbJsonLd =
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noCanonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}: work-time calculators that show their work`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
     <meta name="theme-color" content="#123a32" />
     <link rel="preload" href={headingFontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textFontUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {breadcrumbJsonLd && <script type="application/ld+json" set:html={breadcrumbJsonLd} />}
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
     {
       adScriptClient && (
         <script

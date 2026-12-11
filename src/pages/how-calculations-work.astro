@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { displayDate, isoDate } from '../lib/seo/structuredData';
 
 const entry = await getEntry('pages', 'how-calculations-work');
 if (!entry) throw new Error('Missing how-calculations-work content');
@@ -15,5 +16,6 @@ const { Content } = await render(entry);
   <h1>{entry.data.heading}</h1>
   <div class="prose">
     <Content />
+    <p class="page-updated">Updated <time datetime={isoDate(entry.data.updated)}>{displayDate(entry.data.updated)}</time></p>
   </div>
 </BaseLayout>

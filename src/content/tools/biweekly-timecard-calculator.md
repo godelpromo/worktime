@@ -1,6 +1,7 @@
 ---
 title: 'Biweekly Timecard Calculator: 14-Day Timesheet'
 heading: Biweekly Timecard Calculator
+updated: 2026-12-11
 description: Fill in a two-week timesheet with start and end times and unpaid breaks. Get daily totals, weekly subtotals and a period total, then print or download a CSV.
 intro: A two-week timesheet. Enter each day's start, end and unpaid break to get daily totals, weekly subtotals and the period total, then print it or download a CSV.
 related:
@@ -56,6 +57,10 @@ Saving is off unless you tick **Remember this timesheet on this device**. The ti
 - No pay, overtime, or employer rounding rules are applied. The name is optional and nothing else about you is asked for.
 
 ## Common questions
+
+### How do I total hours for a two-week pay period?
+
+Work out each day's hours in minutes, add the days for each week, then add the two weeks together. Convert to decimal hours once, from the final minute total, so rounding on single days does not add up to an error.
 
 ### My pay period is one week or semi-monthly. Can I still use it?
 

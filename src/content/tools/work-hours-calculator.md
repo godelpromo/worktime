@@ -1,6 +1,7 @@
 ---
 title: 'Work Hours Calculator: Hours Worked Minus Breaks'
 heading: Work Hours Calculator
+updated: 2026-12-11
 description: Enter a start time, an end time and unpaid breaks to get the hours worked in one shift, in hours and minutes and in decimal hours, with every step shown.
 intro: Work out the hours for one shift. Enter when you started, when you finished and any unpaid breaks, and get the net time in hours and minutes and in decimal hours.
 related:
@@ -48,6 +49,10 @@ The hours-and-minutes result is that minute total written as h:mm. The decimal r
 - Times are plain clock differences. Daylight-saving changes and time zones are not taken into account.
 
 ## Common questions
+
+### How do I calculate hours worked in a shift?
+
+Subtract the start time from the end time, then subtract unpaid breaks. For 9:00 AM to 5:30 PM with a 30-minute lunch, that is 8:30 minus 0:30, which is 8:00, or 8.00 decimal hours. If the shift ends the next day, add 24 hours to the end time first.
 
 ### Does the calculator round to the nearest quarter hour?
 
