@@ -1,6 +1,6 @@
 ---
 import PlaceholderNotice from '../components/PlaceholderNotice.astro';
-import { operatorLine, site } from '../config/site';
+import { operatorSentence, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -14,7 +14,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <div class="prose">
     <p>Last updated: {site.policiesUpdated}</p>
     <p>
-      {site.name} is operated by {operatorLine}. By using the site you agree to these terms.
+      {operatorSentence} In these terms, &ldquo;we&rdquo;, &ldquo;us&rdquo; and &ldquo;our&rdquo;
+      mean {site.operator.name}. By using the site you agree to these terms.
     </p>
 
     <h2>What the site provides</h2>

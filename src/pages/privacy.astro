@@ -6,6 +6,7 @@ import { operatorLine, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const analytics = currentAnalytics.vendor;
+const operatorIntro = site.operator.isIndividual ? `${operatorLine}, an individual` : operatorLine;
 ---
 
 <BaseLayout
@@ -18,7 +19,8 @@ const analytics = currentAnalytics.vendor;
   <div class="prose">
     <p>Last updated: {site.policiesUpdated}</p>
     <p>
-      This page describes what happens to information when you use {site.name}, operated by {operatorLine}.
+      This page describes what happens to information when you use {site.name}, operated by {operatorIntro}. In this policy, &ldquo;we&rdquo; and &ldquo;our&rdquo;
+      mean {site.operator.name}.
     </p>
 
     <h2>What you type into the calculators</h2>
