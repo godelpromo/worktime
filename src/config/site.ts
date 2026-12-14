@@ -58,9 +58,17 @@ export function placeholderFields(): string[] {
 /** "Justin Felt" or "Justin Felt, Portland, Oregon", for sentences that name the operator. */
 export const operatorLine = site.operator.location ? `${site.operator.name}, ${site.operator.location}` : site.operator.name;
 
+/**
+ * "Justin Felt, an individual" (or "…, an individual based in Portland, Oregon"), for
+ * sentences that name the operator; a business operator gets `operatorLine` unchanged.
+ */
+export const operatorIntro = site.operator.isIndividual
+  ? `${site.operator.name}, an individual${site.operator.location ? ` based in ${site.operator.location}` : ''}`
+  : operatorLine;
+
 /** The sentence that says who runs the site, used on About and Terms. */
 export const operatorSentence = site.operator.isIndividual
-  ? `${site.name} is a personal project run by ${operatorLine}, an individual. It is not a company.`
+  ? `${site.name} is a personal project run by ${operatorIntro}. It is not a company.`
   : `${site.name} is operated by ${operatorLine}.`;
 
 /** Called while rendering production pages so placeholders cannot be published by accident. */

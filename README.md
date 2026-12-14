@@ -92,7 +92,7 @@ Build-time environment variables (see `.env.example`):
 Any build that is not `production` adds `noindex` to every page and response, disallows crawling in
 `robots.txt`, and keeps ads and measurement off.
 
-## Site details still to fill in
+## Site details
 
 The site can be built for production as it stands. These values in `src/config/site.ts` are what the owner
 has supplied so far:
