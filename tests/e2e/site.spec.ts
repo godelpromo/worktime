@@ -283,13 +283,13 @@ test.describe('operator pages', () => {
 
   test('the operator is named on the about, privacy and terms pages', async ({ page }) => {
     await page.goto('/about/');
-    await expect(page.getByText('The site is operated by HourTidy.')).toBeVisible();
+    await expect(page.getByText(/HourTidy is a personal project run by Justin Felt, an individual\. It is not a company\./)).toBeVisible();
     await page.goto('/privacy/');
-    await expect(page.getByText(/when you use HourTidy, operated by HourTidy\./)).toBeVisible();
-    await expect(page.getByText('Last updated: December 10, 2026')).toBeVisible();
+    await expect(page.getByText(/when you use HourTidy, operated by Justin Felt, an individual\./)).toBeVisible();
+    await expect(page.getByText('Last updated: December 14, 2026')).toBeVisible();
     await page.goto('/terms/');
-    await expect(page.getByText(/HourTidy is operated by HourTidy\. By using the site you agree/)).toBeVisible();
-    await expect(page.getByText('Last updated: December 10, 2026')).toBeVisible();
+    await expect(page.getByText(/HourTidy is a personal project run by Justin Felt, an individual\. It is not a company\. In these terms, “we” and “our” mean Justin Felt\. By using the site you agree/)).toBeVisible();
+    await expect(page.getByText('Last updated: December 14, 2026')).toBeVisible();
   });
 
   test('the privacy page separates local storage from hosting, measurement and advertising', async ({ page }) => {

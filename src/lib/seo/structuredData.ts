@@ -12,6 +12,8 @@ export interface SiteIdentity {
   name: string;
   description: string;
   email: string | null;
+  /** The person who runs the site when there is no company behind it; shown as the brand's founder. */
+  founder?: string | null;
 }
 
 export const organizationId = (origin: URL) => new URL('/#organization', origin).href;
@@ -25,6 +27,7 @@ export function organizationNode(site: SiteIdentity, origin: URL): JsonLdNode {
     url: new URL('/', origin).href,
     logo: new URL('/logo.png', origin).href,
     ...(site.email ? { email: site.email } : {}),
+    ...(site.founder ? { founder: { '@type': 'Person', name: site.founder } } : {}),
   };
 }
 

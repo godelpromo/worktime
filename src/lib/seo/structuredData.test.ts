@@ -10,6 +10,8 @@ describe('structured data', () => {
     expect(websiteNode(identity, origin).publisher).toEqual({ '@id': 'https://hourtidy.com/#organization' });
     expect(organizationNode(identity, origin)).toMatchObject({ '@id': 'https://hourtidy.com/#organization', logo: 'https://hourtidy.com/logo.png' });
     expect(organizationNode({ ...identity, email: null }, origin)).not.toHaveProperty('email');
+    expect(organizationNode(identity, origin)).not.toHaveProperty('founder');
+    expect(organizationNode({ ...identity, founder: 'Justin Felt' }, origin).founder).toEqual({ '@type': 'Person', name: 'Justin Felt' });
   });
 
   it('describes a tool page with its date and no software or rating claims', () => {

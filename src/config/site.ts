@@ -1,7 +1,7 @@
 /**
- * Site identity. The operator name is a stand-in and the location is not published yet;
- * the owner replaces them when ready. A production build fails while any
- * placeholder remains (see `assertReadyForProduction`).
+ * Site identity. The site is run by one person, not a business; the location is not
+ * published. A production build fails while any placeholder remains
+ * (see `assertReadyForProduction`).
  */
 
 export const site = {
@@ -13,12 +13,11 @@ export const site = {
   description:
     'Free calculators for work hours, biweekly timecards, overnight shifts, clock-out times, decimal hours and time totals. Calculations run in your browser.',
   operator: {
-    /**
-     * Who runs the site, as shown on About, Privacy and Terms. A stand-in (the brand
-     * itself) until the owner supplies a person or business name.
-     */
-    name: 'HourTidy',
-    /** City and state/country, or a mailing address. Null leaves it off the pages. */
+    /** Who runs the site, as shown on About, Privacy and Terms. The owner confirmed on 2026-12-14 that there is no business. */
+    name: 'Justin Felt',
+    /** True when the operator is a person rather than a company; the pages then call the site a personal project. */
+    isIndividual: true as boolean,
+    /** City and state/country only, never a street address. Null leaves it off the pages. */
     location: null as string | null,
   },
   /**
@@ -28,7 +27,7 @@ export const site = {
    */
   contactEmail: 'hello@hourtidy.com' as string | null,
   /** Shown on Privacy and Terms. Update whenever those pages change. */
-  policiesUpdated: 'December 10, 2026',
+  policiesUpdated: 'December 14, 2026',
   vendors: {
     /** Company that serves the site and therefore sees ordinary request data. */
     hosting: 'Cloudflare',
@@ -56,8 +55,21 @@ export function placeholderFields(): string[] {
   return site.nameIsWorkingTitle ? ['name', ...missing] : missing;
 }
 
-/** "HourTidy" or "HourTidy, Portland, Oregon", for sentences that name the operator. */
+/** "Justin Felt" or "Justin Felt, Portland, Oregon", for sentences that name the operator. */
 export const operatorLine = site.operator.location ? `${site.operator.name}, ${site.operator.location}` : site.operator.name;
+
+/**
+ * "Justin Felt, an individual" (or "…, an individual based in Portland, Oregon"), for
+ * sentences that name the operator; a business operator gets `operatorLine` unchanged.
+ */
+export const operatorIntro = site.operator.isIndividual
+  ? `${site.operator.name}, an individual${site.operator.location ? ` based in ${site.operator.location}` : ''}`
+  : operatorLine;
+
+/** The sentence that says who runs the site, used on About and Terms. */
+export const operatorSentence = site.operator.isIndividual
+  ? `${site.name} is a personal project run by ${operatorIntro}. It is not a company.`
+  : `${site.name} is operated by ${operatorLine}.`;
 
 /** Called while rendering production pages so placeholders cannot be published by accident. */
 export function assertReadyForProduction(): void {

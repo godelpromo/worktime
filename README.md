@@ -92,13 +92,14 @@ Build-time environment variables (see `.env.example`):
 Any build that is not `production` adds `noindex` to every page and response, disallows crawling in
 `robots.txt`, and keeps ads and measurement off.
 
-## Site details still to fill in
+## Site details
 
-The site can be built for production as it stands. These values in `src/config/site.ts` are stand-ins and
-should be replaced when the owner has them:
+The site can be built for production as it stands. These values in `src/config/site.ts` are what the owner
+has supplied so far:
 
-- **Operator.** About, Privacy, and Terms name the operator as "HourTidy". Replace it with the person or
-  business that runs the site, and add a location if one should be published.
+- **Operator.** About, Privacy, and Terms say the site is a personal project run by Justin Felt, an
+  individual (`operator` in `src/config/site.ts`; set `isIndividual` to false if a business takes over).
+  No location is published. If one is added, use a city or state and country only, never a street address.
 - **Contact email.** `hello@hourtidy.com` is published on Contact, Privacy, and Terms. It is a Cloudflare
   Email Routing rule on hourtidy.com that forwards to the owner's inbox; change the destination in the
   Cloudflare dashboard, not here.

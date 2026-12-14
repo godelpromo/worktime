@@ -2,7 +2,7 @@
 import PlaceholderNotice from '../components/PlaceholderNotice.astro';
 import { currentAds as ads } from '../config/currentAds';
 import { currentAnalytics } from '../config/currentAnalytics';
-import { operatorLine, site } from '../config/site';
+import { operatorIntro, site } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const analytics = currentAnalytics.vendor;
@@ -18,12 +18,13 @@ const analytics = currentAnalytics.vendor;
   <div class="prose">
     <p>Last updated: {site.policiesUpdated}</p>
     <p>
-      This page describes what happens to information when you use {site.name}, operated by {operatorLine}.
+      This page describes what happens to information when you use {site.name},
+      operated by {operatorIntro}.
     </p>
 
     <h2>What you type into the calculators</h2>
     <p>
-      Calculations run in your browser. The times, breaks, dates, durations and names you enter are not sent to our servers,
+      Calculations run in your browser. The times, breaks, dates, durations and names you enter are not sent to any server,
       are not placed in page addresses, and are not included in any measurement or advertising data.
     </p>
 
