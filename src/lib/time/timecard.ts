@@ -84,7 +84,8 @@ function incomplete(message: string): TimeError {
   return { code: 'ROW_INCOMPLETE', category: 'incomplete_row', message };
 }
 
-function evaluateRow(row: TimecardRowInput, date: string, mode: TimeMode): TimecardRowResult {
+/** Works out one shift. `unit` is what the messages ask the person to clear: the day, or one shift of it. */
+export function evaluateRow(row: TimecardRowInput, date: string, mode: TimeMode, unit: 'day' | 'shift' = 'day'): TimecardRowResult {
   if (isBlankRow(row)) {
     return { status: 'blank', date, netMinutes: 0 };
   }
@@ -97,7 +98,7 @@ function evaluateRow(row: TimecardRowInput, date: string, mode: TimeMode): Timec
   let breakMinutes: number | null = null;
 
   if (startBlank) {
-    errors.push({ field: 'start', error: incomplete('Enter a start time, or clear the rest of this day.') });
+    errors.push({ field: 'start', error: incomplete(`Enter a start time, or clear the rest of this ${unit}.`) });
   } else {
     const parsed = parseClockTime(row.start.text, { mode, meridiem: row.start.meridiem });
     if (parsed.ok) startMinutes = parsed.value;
@@ -105,7 +106,7 @@ function evaluateRow(row: TimecardRowInput, date: string, mode: TimeMode): Timec
   }
 
   if (endBlank) {
-    errors.push({ field: 'end', error: incomplete('Enter an end time, or clear the rest of this day.') });
+    errors.push({ field: 'end', error: incomplete(`Enter an end time, or clear the rest of this ${unit}.`) });
   } else {
     const parsed = parseClockTime(row.end.text, { mode, meridiem: row.end.meridiem });
     if (parsed.ok) endMinutes = parsed.value;

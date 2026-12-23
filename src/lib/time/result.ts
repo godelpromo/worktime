@@ -16,7 +16,8 @@ export type ErrorCategory =
   | 'shift_too_long'
   | 'break_exceeds_shift'
   | 'limit_exceeded'
-  | 'incomplete_row';
+  | 'incomplete_row'
+  | 'shift_overlap';
 
 export const ERROR_CATEGORIES: readonly ErrorCategory[] = [
   'missing_input',
@@ -29,6 +30,7 @@ export const ERROR_CATEGORIES: readonly ErrorCategory[] = [
   'break_exceeds_shift',
   'limit_exceeded',
   'incomplete_row',
+  'shift_overlap',
 ];
 
 export type ErrorCode =
@@ -59,7 +61,8 @@ export type ErrorCode =
   | 'TOO_MANY_ENTRIES'
   | 'TOO_MANY_ROWS'
   | 'DATE_INVALID'
-  | 'ROW_INCOMPLETE';
+  | 'ROW_INCOMPLETE'
+  | 'SHIFT_OVERLAP';
 
 export interface TimeError {
   code: ErrorCode;

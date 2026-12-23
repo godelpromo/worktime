@@ -10,13 +10,19 @@ export interface ToolInfo {
   summary: string;
 }
 
-/** The six launch tools, one per distinct task, in navigation order. */
+/** The calculators, one per distinct task, in navigation order. */
 export const tools: readonly ToolInfo[] = [
   {
     id: 'work-hours',
     slug: 'work-hours-calculator',
     name: 'Work Hours Calculator',
     summary: 'Hours worked in one shift, minus unpaid breaks, in h:mm and decimal hours.',
+  },
+  {
+    id: 'weekly',
+    slug: 'weekly-timesheet-calculator',
+    name: 'Weekly Timesheet Calculator',
+    summary: 'A seven-day timesheet that takes several shifts a day, with print and CSV.',
   },
   {
     id: 'timecard',

@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 export const TOOL_PATHS = [
   '/work-hours-calculator/',
+  '/weekly-timesheet-calculator/',
   '/biweekly-timecard-calculator/',
   '/overnight-shift-calculator/',
   '/clock-out-calculator/',
@@ -9,7 +10,23 @@ export const TOOL_PATHS = [
   '/time-duration-calculator/',
 ] as const;
 
-export const SUPPORT_PATHS = ['/', '/how-calculations-work/', '/about/', '/privacy/', '/terms/', '/contact/'] as const;
+export const GUIDE_PATHS = [
+  '/guides/timesheet-rounding/',
+  '/guides/paid-and-unpaid-breaks/',
+  '/guides/biweekly-vs-semi-monthly/',
+] as const;
+
+export const SUPPORT_PATHS = [
+  '/',
+  '/printable-timesheets/',
+  '/guides/',
+  ...GUIDE_PATHS,
+  '/how-calculations-work/',
+  '/about/',
+  '/privacy/',
+  '/terms/',
+  '/contact/',
+] as const;
 
 export const ALL_PATHS = [...SUPPORT_PATHS, ...TOOL_PATHS];
 

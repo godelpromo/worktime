@@ -8,3 +8,4 @@ export * from './parse';
 export * from './result';
 export * from './shift';
 export * from './timecard';
+export * from './weekly';

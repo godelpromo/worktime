@@ -13,8 +13,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <PlaceholderNotice />
   <div class="prose">
     <p>
-      {site.name} is a small set of free calculators for working time: hours in a shift, two-week timesheets, overnight
-      shifts, clock-out times, decimal-hour conversion and adding up durations.
+      {site.name} is a small set of free calculators for working time: hours in a shift, weekly and two-week timesheets, overnight
+      shifts, clock-out times, decimal-hour conversion and adding up durations. There are
+      also <a href="/printable-timesheets/">blank timesheets to print</a> and <a href="/guides/">short guides</a> to the
+      rules behind a timesheet.
     </p>
 
     <h2>What the site is for</h2>
@@ -33,9 +35,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     <h2>How it works</h2>
     <p>
-      All six tools share one calculation module with automated tests for its rules and for every worked example on the
+      All the calculators share one calculation module with automated tests for its rules and for every worked example on the
       site. Calculations run in your browser; there are no accounts and no server that receives what you type. The rules are
       written out in full on <a href="/how-calculations-work/">how calculations work</a>.
+    </p>
+
+    <h2>How the guides are written</h2>
+    <p>
+      Each guide lists the regulations, agency pages and data it relies on, with the date they were last checked. Worked
+      examples are recalculated by the same automated tests as the tools. The guides are general information, not legal
+      advice. If a source has changed, please <a href="/contact/">say so</a>.
     </p>
 
     <h2>Who runs it</h2>

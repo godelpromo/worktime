@@ -35,6 +35,9 @@ export const MAX_DECIMAL_PLACES = 4;
 export const TIMECARD_DAYS = 14;
 export const TIMECARD_WEEK_DAYS = 7;
 
+/** Shifts that can be entered for one day of the weekly timesheet. */
+export const MAX_SHIFTS_PER_DAY = 4;
+
 /** Calendar years accepted for a timecard period start. */
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2200;

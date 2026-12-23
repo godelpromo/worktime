@@ -1,12 +1,13 @@
 /**
- * CSV export for the timecard. The file is built from the same calculated result the
- * page shows, so displayed and exported totals cannot differ.
+ * CSV export for the biweekly timecard and the weekly timesheet. Each file is built from the
+ * same calculated result the page shows, so displayed and exported totals cannot differ.
  */
 
 import { weekdayShortName } from '../time/dateOnly';
 import { formatClock, formatDecimalHours, formatDuration, type DecimalPlaces } from '../time/format';
 import type { TimeMode } from '../time/parse';
 import type { TimecardResult } from '../time/timecard';
+import type { WeeklyResult } from '../time/weekly';
 
 /**
  * Spreadsheet programs treat a cell that starts with =, +, - or @ (also after leading
@@ -79,5 +80,57 @@ export function timecardToCsv(result: TimecardResult, options: TimecardCsvOption
   records.push(['Week 2 subtotal', '', '', '', '', '', ...totals(result.weekMinutes[1]), name]);
   records.push(['Period total', '', '', '', '', '', ...totals(result.totalMinutes), name]);
 
+  return records.map((record) => record.map(csvField).join(',')).join('\r\n') + '\r\n';
+}
+
+export const WEEKLY_CSV_HEADER = [
+  'date',
+  'weekday',
+  'shift',
+  'start',
+  'end',
+  'end_day_offset',
+  'unpaid_break_minutes',
+  'net_minutes',
+  'net_h_mm',
+  'decimal_hours',
+  'name',
+] as const;
+
+/**
+ * The weekly timesheet: one row per shift, one row for a day that was not worked, then
+ * the week total. Day totals are left out so that a column sum gives the week, not double.
+ */
+export function weeklyToCsv(result: WeeklyResult, options: TimecardCsvOptions): string {
+  if (!result.complete || result.totalMinutes === null) {
+    throw new Error('Cannot export a timesheet that has errors.');
+  }
+  const name = neutralizeFormula(options.name.trim());
+  const totals = (minutes: number) => [
+    minutes,
+    formatDuration(minutes, { ascii: true }),
+    formatDecimalHours(minutes, options.decimalPlaces, { ascii: true }),
+  ];
+  const records: (string | number)[][] = [[...WEEKLY_CSV_HEADER]];
+  for (const day of result.days) {
+    const worked = day.shifts.filter((shift) => shift.status === 'ok');
+    if (worked.length === 0) {
+      records.push([day.date, weekdayShortName(day.date), '', '', '', '', '', ...totals(0), name]);
+    }
+    worked.forEach((shift, index) => {
+      records.push([
+        day.date,
+        weekdayShortName(day.date),
+        index + 1,
+        formatClock(shift.startMinutes, options.mode),
+        formatClock(shift.endMinutes, options.mode),
+        shift.endDayOffset,
+        shift.breakMinutes,
+        ...totals(shift.netMinutes),
+        name,
+      ]);
+    });
+  }
+  records.push(['Week total', '', '', '', '', '', '', ...totals(result.totalMinutes), name]);
   return records.map((record) => record.map(csvField).join(',')).join('\r\n') + '\r\n';
 }

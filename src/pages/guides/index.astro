@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const guides = await getCollection('guides');
+---
+
+<BaseLayout
+  title="Timesheet Guides"
+  description="Short, sourced guides to timesheet rounding, paid and unpaid breaks, and pay periods, with worked examples you can check by hand."
+  breadcrumb={[{ name: 'Guides', path: '/guides/' }]}
+>
+  <h1>Timesheet guides</h1>
+  <p class="lede">
+    The rules that decide what goes on a timesheet, with worked examples and links to the regulations and data behind them.
+  </p>
+  <ul class="job-list">
+    {
+      guides.map((guide) => (
+        <li>
+          <strong>
+            <a href={`/guides/${guide.id}/`}>{guide.data.heading}</a>
+          </strong>
+          <span>{guide.data.intro}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <p>
+    The guides cover United States federal rules and name state rules only as examples. They are general information, not
+    legal advice.
+  </p>
+</BaseLayout>

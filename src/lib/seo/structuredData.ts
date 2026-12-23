@@ -71,6 +71,21 @@ export function toolNodes(tool: ToolPageInput, origin: URL): JsonLdNode[] {
   ];
 }
 
+/** A guide. It is attributed to the site, because the guides carry no personal byline. */
+export function articleNode(page: ToolPageInput, origin: URL): JsonLdNode {
+  return {
+    '@type': 'Article',
+    '@id': `${page.url}#article`,
+    mainEntityOfPage: page.url,
+    headline: page.name,
+    description: page.description,
+    inLanguage: 'en',
+    author: { '@id': organizationId(origin) },
+    publisher: { '@id': organizationId(origin) },
+    dateModified: isoDate(page.updated),
+  };
+}
+
 export function faqNode(questions: QuestionAnswer[], pageUrl: string): JsonLdNode | null {
   if (questions.length === 0) return null;
   return {

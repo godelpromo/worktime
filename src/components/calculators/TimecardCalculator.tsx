@@ -11,7 +11,7 @@ import {
   saveDraft,
   type StorageLike,
 } from '../../lib/storage/timecardDraft';
-import { addDays, formatDateLabel, isValidDateOnly, toDateOnly, weekdayIndex } from '../../lib/time/dateOnly';
+import { addDays, formatDateLabel } from '../../lib/time/dateOnly';
 import { formatClock, formatDecimalHours, formatDuration, type DecimalPlaces } from '../../lib/time/format';
 import { TIMECARD_DAYS, TIMECARD_WEEK_DAYS } from '../../lib/time/limits';
 import { convertTimeField } from '../../lib/time/normalize';
@@ -23,9 +23,9 @@ import {
   isValidPeriodStart,
   type TimecardResult,
   type TimecardRowInput,
-  type TimecardRowResult,
 } from '../../lib/time/timecard';
 import { Announcer, CopyButton, ErrorSummary, ModeToggle, PlacesToggle, TimeField, fieldId } from './shared/controls';
+import { downloadCsv, endLabel, mostRecentMonday } from './shared/timesheet';
 import { useCalculation } from './shared/useCalculation';
 import { useTimeMode } from './shared/useTimeMode';
 
@@ -42,14 +42,6 @@ type StorageNotice =
 
 function blankRows(): TimecardRowInput[] {
   return Array.from({ length: TIMECARD_DAYS }, () => blankRowInput());
-}
-
-/** The most recent Monday on this device's calendar, as a date-only label. */
-function defaultPeriodStart(): string {
-  const now = new Date();
-  const today = toDateOnly(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  if (!isValidDateOnly(today)) return '';
-  return addDays(today, -((weekdayIndex(today) + 6) % 7));
 }
 
 function formatSavedAt(savedAt: string): string {
@@ -71,23 +63,6 @@ function evaluate(periodStart: string, mode: TimeMode, rows: TimecardRowInput[])
     }
   });
   return { ok: false, errors };
-}
-
-function downloadCsv(csv: string, fileName: string): void {
-  // The byte-order mark makes spreadsheet programs read the file as UTF-8.
-  const blob = new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function endLabel(row: Extract<TimecardRowResult, { status: 'ok' }>, mode: TimeMode): string {
-  return `${formatClock(row.endMinutes, mode)}${row.endDayOffset === 1 ? ' (next day)' : ''}`;
 }
 
 export default function TimecardCalculator() {
@@ -129,7 +104,7 @@ export default function TimecardCalculator() {
       setHasSavedData(true);
       setNotice({ kind: 'restored', savedAt: loaded.draft.savedAt });
     } else {
-      setPeriodStart(defaultPeriodStart());
+      setPeriodStart(mostRecentMonday());
       if (loaded.status === 'corrupt' || loaded.status === 'unsupported') {
         setHasSavedData(true);
         setNotice({ kind: 'corrupt' });

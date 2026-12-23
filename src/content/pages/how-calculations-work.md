@@ -1,7 +1,7 @@
 ---
 title: How Calculations Work
 heading: How calculations work
-updated: 2026-12-11
+updated: 2026-12-23
 description: The exact rules behind every calculator on this site, including time parsing, overnight shifts, unpaid breaks, decimal rounding, calendar dates and limits.
 ---
 
@@ -34,7 +34,11 @@ Breaks are entered as lengths: whole minutes (`30`) or hours and minutes (`0:30`
 
 net minutes = gross minutes − unpaid break minutes
 
-Breaks cannot total more than the shift, so net time is never negative. The tools record how long breaks were, not when they happened, and one shift per day. Split shifts with their own start and end times are not supported in this version.
+Breaks cannot total more than the shift, so net time is never negative. The tools record how long breaks were, not when they happened.
+
+## Several shifts in one day
+
+The [weekly timesheet](/weekly-timesheet-calculator/) accepts up to four shifts a day. Each is worked out on its own and the minutes are added, so the time between shifts is never counted. A shift that starts before an earlier one has ended is an error, including when the earlier one began the day before, because the shared minutes would be counted twice. The biweekly timecard takes one shift a day.
 
 ## Clock-out time
 
@@ -73,7 +77,8 @@ All tools calculate nominal wall-clock differences and treat every day as 24 hou
 | Rows in the add or subtract tool | up to 100 |
 | One duration | up to 9,999 hours 59 minutes |
 | Decimal hours input | up to 9,999 hours, four decimal places |
-| Timecard | 14 days, one shift per day |
+| Weekly timesheet | 7 days, up to four shifts per day |
+| Biweekly timecard | 14 days, one shift per day |
 | Timecard dates | years 1900 to 2200 |
 
 ## What is not calculated

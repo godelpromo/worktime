@@ -10,6 +10,8 @@ import { toolPath, tools } from '../config/tools';
 export const GET: APIRoute = async ({ site: origin }) => {
   const entries = new Map((await getCollection('tools')).map((entry) => [entry.id, entry]));
   const method = await getEntry('pages', 'how-calculations-work');
+  const printable = await getEntry('pages', 'printable-timesheets');
+  const guides = await getCollection('guides');
   const url = (path: string) => new URL(path, origin).href;
 
   const toolLines = tools.map((tool) => {
@@ -38,7 +40,12 @@ export const GET: APIRoute = async ({ site: origin }) => {
     '## Method',
     '',
     `- [${method?.data.heading ?? 'How calculations work'}](${url('/how-calculations-work/')}): ${method?.data.description ?? ''}`.trimEnd(),
-    `- [Full text of every tool page](${url('/llms-full.txt')}): the method, worked examples, limits and questions for all six calculators in one Markdown file.`,
+    `- [Full text of every tool page](${url('/llms-full.txt')}): the method, worked examples, limits and questions for every calculator in one Markdown file.`,
+    '',
+    '## Guides and printable sheets',
+    '',
+    `- [${printable?.data.heading ?? 'Printable timesheets'}](${url('/printable-timesheets/')}): ${printable?.data.description ?? ''}`.trimEnd(),
+    ...guides.map((guide) => `- [${guide.data.heading}](${url(`/guides/${guide.id}/`)}): ${guide.data.description}`),
     '',
     '## Optional',
     '',

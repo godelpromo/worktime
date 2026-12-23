@@ -497,6 +497,76 @@ main {
   padding: var(--space-3) var(--space-4);
 }
 
+/* On a phone, five-column tables wrap inside tighter cells instead of widening the page. */
+@media screen and (max-width: 40rem) {
+  .prose table {
+    font-size: 0.88rem;
+  }
+
+  .prose th,
+  .prose td {
+    padding: var(--space-1) 0.4rem;
+  }
+}
+
+@media screen and (max-width: 23rem) {
+  .prose th,
+  .prose td {
+    padding-inline: 0.2rem;
+  }
+}
+
+.sources {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--color-text);
+}
+
+.sources h2 {
+  margin-top: 0;
+}
+
+/* ---------- Printable timesheets ---------- */
+
+.sheet-list {
+  display: grid;
+  gap: var(--space-5);
+  list-style: none;
+  margin: var(--space-5) 0 var(--space-6);
+  padding: 0;
+}
+
+@media (min-width: 44rem) {
+  .sheet-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sheet-list > li {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4);
+}
+
+.sheet-list img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+}
+
+.sheet-list h2 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 1.2rem;
+}
+
+.sheet-list .actions {
+  margin-top: auto;
+}
+
 /* ---------- Home page ---------- */
 
 .hero {
@@ -1280,6 +1350,44 @@ button {
   margin: 0;
 }
 
+/* Weekly timesheet: a day can hold several shifts, one grid row each. */
+.timecard-day__date p {
+  margin: 0;
+}
+
+.timecard-day__shift {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.timecard-day__date .button {
+  min-height: var(--control-height);
+  padding-inline: 0;
+}
+
+.timecard-day__grid + .timecard-day__grid {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.timecard-day__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+
+.timecard-day__footer p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.timecard-day__footer .button {
+  padding-inline: 0;
+}
+
 .timecard-day__total {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -1560,6 +1668,12 @@ dialog h2 {
   .sheet-table th,
   .sheet-table td {
     padding: 2.5pt 4pt;
+  }
+
+  /* A week with several shifts a day has up to 37 lines and still has to fit on one page. */
+  .sheet-table--dense th,
+  .sheet-table--dense td {
+    padding-block: 0.75pt;
   }
 
   .sheet-table tbody th,

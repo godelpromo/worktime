@@ -1,0 +1,59 @@
+---
+import { getEntry, render } from 'astro:content';
+import { printableSheets, sheetPdf, sheetPreview } from '../config/timesheets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { extractQuestions } from '../lib/seo/markdown';
+import { displayDate, faqNode, isoDate, toolNodes, type JsonLdNode } from '../lib/seo/structuredData';
+
+const entry = await getEntry('pages', 'printable-timesheets');
+if (!entry) throw new Error('Missing printable-timesheets content');
+const { data } = entry;
+const { Content } = await render(entry);
+const pageUrl = new URL('/printable-timesheets/', Astro.site).href;
+const structuredData = [
+  ...toolNodes({ name: data.heading, description: data.description, url: pageUrl, updated: data.updated }, Astro.site!),
+  faqNode(extractQuestions(entry.body ?? ''), pageUrl),
+].filter((node): node is JsonLdNode => node !== null);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  breadcrumb={[{ name: data.heading, path: '/printable-timesheets/' }]}
+  structuredData={structuredData}
+>
+  <h1>{data.heading}</h1>
+  <p class="lede">
+    Blank sheets to print and fill in by hand. Each is a one-page PDF, free to use and copy, with no sign-up. US Letter fits
+    printers in the United States and Canada; A4 fits most other countries.
+  </p>
+  <ul class="sheet-list">
+    {
+      printableSheets.map((sheet, index) => (
+        <li>
+          <img
+            src={sheetPreview(sheet)}
+            alt={`Preview of the blank ${sheet.name.toLowerCase()}`}
+            width="816"
+            height="1056"
+            loading={index < 2 ? 'eager' : 'lazy'}
+          />
+          <h2>{sheet.name}</h2>
+          <p>{sheet.summary}</p>
+          <p class="actions">
+            <a class="button button--primary" href={sheetPdf(sheet, 'letter')}>
+              Letter PDF<span class="visually-hidden"> of the {sheet.name.toLowerCase()}</span>
+            </a>
+            <a class="button" href={sheetPdf(sheet, 'a4')}>
+              A4 PDF<span class="visually-hidden"> of the {sheet.name.toLowerCase()}</span>
+            </a>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="prose">
+    <Content />
+    <p class="page-updated">Updated <time datetime={isoDate(data.updated)}>{displayDate(data.updated)}</time></p>
+  </div>
+</BaseLayout>

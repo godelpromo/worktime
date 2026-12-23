@@ -490,6 +490,9 @@ test.describe('saving on this device', () => {
 
     await page.reload();
     await expect(page.getByTestId('restored-notice')).toHaveCount(0);
+    // Without a saved copy the period starts on the current week's Monday, so set the date the row lookup expects.
+    await page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
+    await page.getByLabel('Period start date').fill('2026-12-14');
     await expect(day(page, 0).getByRole('textbox', { name: 'Start', exact: true })).toHaveValue('');
   });
 
