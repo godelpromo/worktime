@@ -164,8 +164,8 @@ public by design); ad slots stay off until the variables are set. No ID should b
 from documentation are rejected.
 
 The site was added to the owner's AdSense account on December 10, 2026. Google declined it on December 20,
-2026 for "low value content"; ask for another review only when the owner says so. It is waiting for a site
-review. When the site is approved:
+2026 for "low value content"; ask for another review only when the owner says so. When the site is
+approved:
 
 1. Set up a Google-certified consent message for visitors in the EEA, the UK, and Switzerland (AdSense has
    one under Privacy & messaging) and check how it behaves when consent is accepted, declined, and blocked.
