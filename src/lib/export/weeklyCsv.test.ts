@@ -29,6 +29,11 @@ describe('weeklyToCsv', () => {
     for (const row of cells) expect(row).toHaveLength(WEEKLY_CSV_HEADER.length);
   });
 
+  it('keeps the on-screen shift number when an earlier shift is blank', () => {
+    const csv = weeklyToCsv(week([shift('08:00', '09:00'), shift('', ''), shift('10:00', '11:00')]), options);
+    expect(csv).toContain('"Mon","3","10:00","11:00"');
+  });
+
   it('refuses a week with an error', () => {
     expect(() => weeklyToCsv(week([shift('10:30', '')]), options)).toThrow();
   });

@@ -19,13 +19,15 @@ import { useTimeMode } from './shared/useTimeMode';
 const PREFIX = 'wk';
 const DASH = '—';
 
-type Days = TimecardRowInput[][];
+/** The id stays with a shift when an earlier one is removed, so its error message does too. */
+type Shift = TimecardRowInput & { id: number };
+type Days = Shift[][];
 
 function blankDays(): Days {
-  return Array.from({ length: TIMECARD_WEEK_DAYS }, () => [blankRowInput()]);
+  return Array.from({ length: TIMECARD_WEEK_DAYS }, () => [{ id: 0, ...blankRowInput() }]);
 }
 
-const fieldKey = (day: number, shift: number, field: string) => `d${day}s${shift}:${field}`;
+const fieldKey = (day: number, shiftId: number, field: string) => `d${day}s${shiftId}:${field}`;
 
 function evaluate(weekStart: string, mode: TimeMode, days: Days): Evaluation<WeeklyResult> {
   const result = calculateWeek({ weekStart, mode, days });
@@ -38,7 +40,7 @@ function evaluate(weekStart: string, mode: TimeMode, days: Days): Evaluation<Wee
     day.shifts.forEach((shift, shiftIndex) => {
       if (shift.status !== 'error') return;
       for (const item of shift.errors) {
-        errors.push({ field: fieldKey(dayIndex, shiftIndex, item.field), message: item.error.message, category: item.error.category });
+        errors.push({ field: fieldKey(dayIndex, days[dayIndex]![shiftIndex]!.id, item.field), message: item.error.message, category: item.error.category });
       }
     }),
   );
@@ -97,16 +99,16 @@ export default function WeeklyTimesheet() {
   const populated = name.trim() !== '' || days.some((shifts) => shifts.length > 1 || shifts.some((shift) => !isBlankRow(shift)));
   const datesValid = isValidWeekStart(weekStart);
   const dateLabel = (index: number) => (datesValid ? formatDateLabel(addDays(weekStart, index)) : `Day ${index + 1}`);
-  const startId = (day: number, shift: number) => fieldId(PREFIX, fieldKey(day, shift, 'start'));
 
-  const updateDay = (day: number, change: (shifts: TimecardRowInput[]) => TimecardRowInput[]) =>
+  const updateDay = (day: number, change: (shifts: Shift[]) => Shift[]) =>
     setDays((current) => current.map((shifts, index) => (index === day ? change(shifts) : shifts)));
   const updateShift = (day: number, shift: number, patch: Partial<TimecardRowInput>) =>
     updateDay(day, (shifts) => shifts.map((item, index) => (index === shift ? { ...item, ...patch } : item)));
 
   const addShift = (day: number) => {
-    focusNext.current = startId(day, days[day]!.length);
-    updateDay(day, (shifts) => [...shifts, blankRowInput()]);
+    const id = Math.max(...days[day]!.map((shift) => shift.id)) + 1;
+    focusNext.current = fieldId(PREFIX, fieldKey(day, id, 'start'));
+    updateDay(day, (shifts) => [...shifts, { id, ...blankRowInput() }]);
   };
   const removeShift = (day: number, shift: number) => {
     focusNext.current = `${PREFIX}-add-${day}`;
@@ -210,7 +212,8 @@ export default function WeeklyTimesheet() {
             const match = /^d(\d+)s(\d+):/.exec(error.field);
             if (!match) return 'Week start';
             const day = Number(match[1]);
-            return days[day]!.length > 1 ? `${dateLabel(day)}, shift ${Number(match[2]) + 1}` : dateLabel(day);
+            const index = days[day]!.findIndex((shift) => shift.id === Number(match[2]));
+            return days[day]!.length > 1 && index >= 0 ? `${dateLabel(day)}, shift ${index + 1}` : dateLabel(day);
           }}
         />
 
@@ -231,8 +234,8 @@ export default function WeeklyTimesheet() {
               return (
                 <li className="timecard-day" key={day} data-status={hasError ? 'error' : undefined}>
                   {shifts.map((shift, index) => {
-                    const id = (field: string) => fieldId(PREFIX, fieldKey(day, index, field));
-                    const error = (field: string) => calc.errorFor(fieldKey(day, index, field));
+                    const id = (field: string) => fieldId(PREFIX, fieldKey(day, shift.id, field));
+                    const error = (field: string) => calc.errorFor(fieldKey(day, shift.id, field));
                     const result = dayResult?.shifts[index];
                     const breakError = error('break');
                     let main = DASH;
@@ -245,7 +248,7 @@ export default function WeeklyTimesheet() {
                       else sub = several ? 'blank' : 'not worked';
                     }
                     return (
-                      <div className="timecard-day__grid" role="group" aria-labelledby={`${PREFIX}-d${day}-s${index}-label`} key={index}>
+                      <div className="timecard-day__grid" role="group" aria-labelledby={`${PREFIX}-d${day}-s${index}-label`} key={shift.id}>
                         <div className="timecard-day__date">
                           <p id={`${PREFIX}-d${day}-s${index}-label`}>
                             <span className={index > 0 ? 'visually-hidden' : undefined}>{dateLabel(day)}</span>
@@ -427,8 +430,9 @@ export default function WeeklyTimesheet() {
 
       {!printable && (
         <p className="print-only">
-          This timesheet has shifts that are incomplete or cannot be calculated. Fix them on screen, press Calculate, then
-          print again.
+          {preview
+            ? 'This timesheet has shifts that are incomplete or cannot be calculated. Fix them on screen, press Calculate, then print again.'
+            : 'This timesheet has no valid week start date. Choose one on screen, then print again.'}
         </p>
       )}
 
@@ -459,7 +463,7 @@ export default function WeeklyTimesheet() {
             </thead>
             <tbody>
               {printable.days.flatMap((day) => {
-                const worked = day.shifts.flatMap((shift) => (shift.status === 'ok' ? [shift] : []));
+                const worked = day.shifts.flatMap((shift, index) => (shift.status === 'ok' ? [{ ...shift, number: index + 1 }] : []));
                 const label = formatDateLabel(day.date);
                 if (worked.length === 0) {
                   return [
@@ -469,11 +473,11 @@ export default function WeeklyTimesheet() {
                     </tr>,
                   ];
                 }
-                const lines = worked.map((shift, index) => (
-                  <tr key={`${day.date}-${index}`}>
+                const lines = worked.map((shift) => (
+                  <tr key={`${day.date}-${shift.number}`}>
                     <th scope="row">
                       {label}
-                      {worked.length > 1 && `, shift ${index + 1}`}
+                      {worked.length > 1 && `, shift ${shift.number}`}
                     </th>
                     <td>{formatClock(shift.startMinutes, mode)}</td>
                     <td>{endLabel(shift, mode)}</td>

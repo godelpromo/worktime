@@ -113,7 +113,7 @@ has supplied so far:
   Email Routing rule on hourtidy.com that forwards to the owner's inbox; change the destination in the
   Cloudflare dashboard, not here.
 - **Privacy and Terms.** They are drafts written to match what the code does. They are not legal advice and
-  need the owner's review. Update `policiesUpdated` when they change.
+  need the owner's review. Update `policiesUpdated` when Privacy changes and `termsUpdated` when Terms does.
 
 A production build is refused if a bracketed placeholder or an example address is put back, if
 `nameIsWorkingTitle` is true, or if `SITE_URL` is not a real `https://` origin (example, local,
@@ -163,7 +163,8 @@ ID, and at least one slot has its ad unit ID. The publisher ID appears only in `
 public by design); ad slots stay off until the variables are set. No ID should be invented, and sample IDs
 from documentation are rejected.
 
-The site was added to the owner's AdSense account on December 10, 2026 and is waiting for Google's site
+The site was added to the owner's AdSense account on December 10, 2026. Google declined it on December 20,
+2026 for "low value content"; ask for another review only when the owner says so. It is waiting for a site
 review. When the site is approved:
 
 1. Set up a Google-certified consent message for visitors in the EEA, the UK, and Switzerland (AdSense has

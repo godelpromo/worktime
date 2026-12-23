@@ -65,6 +65,17 @@ test('an overlap is reported on the later shift, with no totals, until it is fix
   await expect(page.getByTestId('week-total')).toHaveText('9:35');
 });
 
+test('removing a shift keeps the error on a later shift that still needs fixing', async ({ page }) => {
+  await splitTuesday(page);
+  await page.getByRole('button', { name: `Add a shift on ${TUESDAY}` }).click();
+  await shift(page, `${TUESDAY} Shift 3`).getByRole('textbox', { name: 'Start', exact: true }).fill('23:00');
+  await calculateButton(page).click();
+  await expect(page.getByTestId('error-summary')).toContainText(`${TUESDAY}, shift 3: Enter an end time`);
+  await page.getByRole('button', { name: `Remove shift 2 on ${TUESDAY}` }).click();
+  await expect(page.getByTestId('error-summary')).toContainText(`${TUESDAY}, shift 2: Enter an end time`);
+  await expect(shift(page, `${TUESDAY} Shift 2`).getByRole('textbox', { name: 'End', exact: true })).toHaveAttribute('aria-invalid', 'true');
+});
+
 test('the CSV has one row per shift', async ({ page }) => {
   await splitTuesday(page);
   await page.getByLabel('Name (optional)').fill('Sam');

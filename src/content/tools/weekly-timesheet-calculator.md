@@ -40,7 +40,7 @@ The 2 hours 15 minutes between Tuesday's shifts never enter the sum. You do not 
 
 Both leave the same number of hours, so the choice is about what the record shows. Two shifts keep all four clock times, which is what you want if someone may compare the sheet with punch records. One long shift with a big break shows only the first and last time.
 
-As a rule of thumb, use a break for a meal in the middle of a shift, and a second shift when you clocked out, left and clocked back in later.
+As a rule of thumb, use a break for a meal in the middle of a shift, and a second shift when you clocked out, left and clocked back in later. A gap of 20 minutes or less is usually a paid rest break in the United States, so do not split the shift for one. See [which breaks to subtract](/guides/paid-and-unpaid-breaks/).
 
 ## How totals are calculated
 

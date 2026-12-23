@@ -295,7 +295,7 @@ test.describe('operator pages', () => {
     await expect(page.getByText('Last updated: December 14, 2026')).toBeVisible();
     await page.goto('/terms/');
     await expect(page.getByText(/HourTidy is a personal project run by Justin Felt, an individual\. It is not a company\. In these terms, “we” and “our” mean Justin Felt\. By using the site you agree/)).toBeVisible();
-    await expect(page.getByText('Last updated: December 14, 2026')).toBeVisible();
+    await expect(page.getByText('Last updated: December 23, 2026')).toBeVisible();
   });
 
   test('the privacy page separates local storage from hosting, measurement and advertising', async ({ page }) => {

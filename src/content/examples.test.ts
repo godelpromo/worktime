@@ -218,14 +218,15 @@ describe('weekly timesheet, guides and printable sheets', () => {
     expect(rows).toHaveLength(5);
     let exact = 0;
     let rounded = 0;
-    for (const [day, punches, exactText, roundedPunches, roundedText] of rows as [string, string, string, string, string][]) {
+    for (const [day, punches, exactText, roundedCell] of rows as [string, string, string, string][]) {
+      const [, roundedText, roundedPunches] = /^(\S+) \((.+)\)$/.exec(roundedCell) as unknown as [string, string, string];
       expect(formatDuration(span(punches, (value) => value)), day).toBe(exactText);
       expect(formatDuration(span(punches, nearest)), day).toBe(roundedText);
       expect(formatDuration(span(roundedPunches, (value) => value)), day).toBe(roundedText);
       exact += span(punches, (value) => value);
       rounded += span(punches, nearest);
     }
-    expect(page).toContain(`| **Week** | | **${formatDuration(exact)}** | | **${formatDuration(rounded)}** |`);
+    expect(page).toContain(`| **Week** | | **${formatDuration(exact)}** | **${formatDuration(rounded)}** |`);
     expect(page).toContain(`gains ${rounded - exact} minutes`);
     // Someone on the clock 8:53 to 5:07 loses 14 minutes a day.
     expect(span('8:53 to 5:07', (value) => value) - span('8:53 to 5:07', nearest)).toBe(14);

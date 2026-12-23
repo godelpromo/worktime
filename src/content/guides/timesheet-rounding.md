@@ -12,6 +12,8 @@ sources:
     url: https://www.dol.gov/sites/dolgov/files/WHD/opinion-letters/FLSA/FLSA2026-8.pdf
   - name: 'Holland & Knight: California Supreme Court Rejects Rounding in Meal Period Timekeeping, on Donohue v. AMN Services (2021)'
     url: https://www.hklaw.com/en/insights/publications/2021/03/california-supreme-court-rejects-rounding-meal-period-timekeeping
+  - name: 'Supreme Court of California: pending civil issues, July 24, 2026 (PDF), on Camp v. Home Depot'
+    url: https://supreme.courts.ca.gov/sites/default/files/supremecourt/default/2026-07/pendingissues-civil%20-%20072426%20-%20R_0.pdf
   - name: 'Camp v. Home Depot (S277518): status of the California review, November 2026'
     url: https://www.mishrax.com/library/camp-home-depot-exact-minutes-rounding-review/
 related:
@@ -43,16 +45,16 @@ So 8:53 AM becomes 9:00 AM, and 5:07 PM becomes 5:00 PM.
 
 ## One week, worked both ways
 
-Every day has a 30-minute unpaid lunch. Rounded figures use quarter hours.
+Every day has a 30-minute unpaid lunch. Rounded figures use quarter hours, with the rounded punches in brackets.
 
-| Day | Punches | Exact | Rounded punches | Rounded |
-| --- | --- | --- | --- | --- |
-| Mon | 8:55 AM to 5:04 PM | 7:39 | 9:00 to 5:00 | 7:30 |
-| Tue | 9:06 AM to 5:10 PM | 7:34 | 9:00 to 5:15 | 7:45 |
-| Wed | 8:52 AM to 4:58 PM | 7:36 | 8:45 to 5:00 | 7:45 |
-| Thu | 9:03 AM to 5:01 PM | 7:28 | 9:00 to 5:00 | 7:30 |
-| Fri | 8:58 AM to 5:12 PM | 7:44 | 9:00 to 5:15 | 7:45 |
-| **Week** | | **38:01** | | **38:15** |
+| Day | Punches | Exact | Rounded |
+| --- | --- | --- | --- |
+| Mon | 8:55 AM to 5:04 PM | 7:39 | 7:30 (9:00 to 5:00) |
+| Tue | 9:06 AM to 5:10 PM | 7:34 | 7:45 (9:00 to 5:15) |
+| Wed | 8:52 AM to 4:58 PM | 7:36 | 7:45 (8:45 to 5:00) |
+| Thu | 9:03 AM to 5:01 PM | 7:28 | 7:30 (9:00 to 5:00) |
+| Fri | 8:58 AM to 5:12 PM | 7:44 | 7:45 (9:00 to 5:15) |
+| **Week** | | **38:01** | **38:15** |
 
 This week the worker gains 14 minutes. On Monday alone they lose 9. Neutral rounding is supposed to behave this way: small gains and losses that roughly cancel over time.
 
@@ -71,7 +73,7 @@ Two things follow:
 
 ## States can be stricter
 
-California is the best-known example. In *Donohue v. AMN Services* (2021) its Supreme Court held that employers cannot round the punches for meal periods. A second case, *Camp v. Home Depot*, asks whether an employer that records exact minutes may round working time at all. It was still undecided in November 2026. Check your own state's labor agency before relying on a federal rule.
+California is the best-known example. In *Donohue v. AMN Services* (2021) its Supreme Court held that employers cannot round the punches for meal periods. A second case, *Camp v. Home Depot*, asks whether employers may use neutral rounding to work out paid time at all. It was still undecided in November 2026. Check your own state's labor agency before relying on a federal rule.
 
 ## How to check your own timesheet
 

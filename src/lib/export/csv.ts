@@ -113,15 +113,16 @@ export function weeklyToCsv(result: WeeklyResult, options: TimecardCsvOptions): 
   ];
   const records: (string | number)[][] = [[...WEEKLY_CSV_HEADER]];
   for (const day of result.days) {
-    const worked = day.shifts.filter((shift) => shift.status === 'ok');
+    // A shift keeps its on-screen number even when an earlier one was left blank.
+    const worked = day.shifts.flatMap((shift, index) => (shift.status === 'ok' ? [{ ...shift, number: index + 1 }] : []));
     if (worked.length === 0) {
       records.push([day.date, weekdayShortName(day.date), '', '', '', '', '', ...totals(0), name]);
     }
-    worked.forEach((shift, index) => {
+    worked.forEach((shift) => {
       records.push([
         day.date,
         weekdayShortName(day.date),
-        index + 1,
+        shift.number,
         formatClock(shift.startMinutes, options.mode),
         formatClock(shift.endMinutes, options.mode),
         shift.endDayOffset,
