@@ -1,6 +1,6 @@
 # HourTidy
 
-A free static site with six work-time calculators, live at [hourtidy.com](https://hourtidy.com) since
+A free static site with seven work-time calculators, printable timesheets and short guides, live at [hourtidy.com](https://hourtidy.com) since
 December 10, 2026.
 
 The owner's plan is in [docs/development-plan.md](docs/development-plan.md). This repository implements its
@@ -12,13 +12,14 @@ Analytics, Search engines and Ads below for what each one needs.
 | Route | Tool |
 | --- | --- |
 | `/work-hours-calculator/` | One shift, with unpaid breaks |
+| `/weekly-timesheet-calculator/` | Seven days with up to four separate shifts a day, print and CSV |
 | `/biweekly-timecard-calculator/` | 14-day timecard with weekly subtotals, print, CSV, and optional local save |
 | `/overnight-shift-calculator/` | A shift that crosses midnight |
 | `/clock-out-calculator/` | When to leave to reach a target working time |
 | `/decimal-hours-converter/` | Hours and minutes to decimal hours, and back |
 | `/time-duration-calculator/` | Add and subtract durations |
 
-Supporting pages: `/`, `/how-calculations-work/`, `/about/`, `/privacy/`, `/terms/`, `/contact/`, and a 404 page.
+Supporting pages: `/`, `/printable-timesheets/` (blank PDF sheets), `/guides/` and the guides under it, `/how-calculations-work/`, `/about/`, `/privacy/`, `/terms/`, `/contact/`, and a 404 page.
 
 Everything is computed in the browser. Nothing a visitor types is sent anywhere, placed in a URL, or logged.
 The browser's `localStorage` holds the timecard draft, only after the visitor ticks "Remember this timesheet
@@ -42,6 +43,14 @@ measurement, a marker if the visitor turns measurement off.
 - The home page example card is worked out by `src/lib/time` at build time, so it always matches the calculators.
 - The logo mark is inline in `src/layouts/BaseLayout.astro` and repeated in `public/favicon.svg`.
 - `tests/e2e/design.spec.ts` covers the typefaces, the logo, the home page example and the tool cards.
+
+## Guides and printable timesheets
+
+- Guides are Markdown files in `src/content/guides/`, served at `/guides/<file name>/`. Each one must list its
+  `sources` and the date they were `checked`. Recheck them, and update that date, when a guide is edited.
+  `src/content/examples.test.ts` recomputes the worked figures.
+- The blank timesheets are PDFs in `public/timesheets/`, with one preview image each. They are drawn by
+  `node scripts/make-timesheets.mjs`; edit that script and run it again instead of editing the files.
 
 ## Getting started
 
@@ -68,7 +77,7 @@ src/lib/export/      timecard CSV
 src/lib/storage/     optional local timecard draft
 src/lib/analytics/   event allow-list and the Google Analytics 4 connection
 src/components/      calculators (React) and page components (Astro)
-src/content/         the written content for each tool page
+src/content/         the written content for each tool page, guide and long-form page
 src/config/          site details, tool registry, ads and measurement flags
 src/pages/           routes
 tests/e2e/           browser, accessibility, privacy, and SEO tests
@@ -104,13 +113,13 @@ has supplied so far:
   Email Routing rule on hourtidy.com that forwards to the owner's inbox; change the destination in the
   Cloudflare dashboard, not here.
 - **Privacy and Terms.** They are drafts written to match what the code does. They are not legal advice and
-  need the owner's review. Update `policiesUpdated` when they change.
+  need the owner's review. Update `policiesUpdated` when Privacy changes and `termsUpdated` when Terms does.
 
 A production build is refused if a bracketed placeholder or an example address is put back, if
 `nameIsWorkingTitle` is true, or if `SITE_URL` is not a real `https://` origin (example, local,
 `workers.dev`, and `pages.dev` addresses are refused).
 
-Also still open from the plan: **Phase 0 keyword validation has not been done.** The six tools and their
+Also still open from the plan: **Phase 0 keyword validation has not been done.** The original six tools and their
 URLs follow the plan as written.
 
 ## Deploying
@@ -154,8 +163,9 @@ ID, and at least one slot has its ad unit ID. The publisher ID appears only in `
 public by design); ad slots stay off until the variables are set. No ID should be invented, and sample IDs
 from documentation are rejected.
 
-The site was added to the owner's AdSense account on December 10, 2026 and is waiting for Google's site
-review. When the site is approved:
+The site was added to the owner's AdSense account on December 10, 2026. Google declined it on December 20,
+2026 for "low value content"; ask for another review only when the owner says so. When the site is
+approved:
 
 1. Set up a Google-certified consent message for visitors in the EEA, the UK, and Switzerland (AdSense has
    one under Privacy & messaging) and check how it behaves when consent is accepted, declined, and blocked.

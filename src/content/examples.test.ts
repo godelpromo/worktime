@@ -3,11 +3,12 @@
  * with the calculation engine and check that the published figures are in the page content,
  * so an example can never disagree with what the calculator shows.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   calculateClockOut,
   calculateShift,
+  calculateWeek,
   formatClock,
   formatDecimalHours,
   formatDuration,
@@ -164,5 +165,119 @@ describe('worked examples match the engine', () => {
 
     const total = unwrap(sumDurations([at(3, 45), at(2, 30)].map((minutes) => ({ minutes, sign: '+' as const }))));
     expect(content('time-duration-calculator')).toContain(`3:45 + 2:30 is 5 hours 75 minutes, which is ${formatDuration(total.totalMinutes)}.`);
+  });
+});
+
+describe('weekly timesheet, guides and printable sheets', () => {
+  const file = (path: string) => readFileSync(new URL(`./${path}.md`, import.meta.url), 'utf8');
+  const field = (text: string) => ({ text: text.replace(/ [AP]M$/, ''), meridiem: (/PM$/.test(text) ? 'PM' : 'AM') as 'AM' | 'PM' });
+  /** Table rows as cells, without the header and rule lines. */
+  const tableRows = (markdown: string, first: RegExp) =>
+    markdown
+      .split('\n')
+      .filter((line) => first.test(line))
+      .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
+
+  it('weekly: the restaurant week', () => {
+    const page = content('weekly-timesheet-calculator');
+    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const rows = tableRows(page, /^\| (Tuesday|Wednesday|Friday) \|/);
+    expect(rows).toHaveLength(5);
+    const days = names.map((name) =>
+      rows
+        .filter((row) => row[0] === name)
+        .map((row) => {
+          const [start, end] = row[1]!.replace(' next day', '').split(' to ') as [string, string];
+          return { start: field(start), end: field(end), endNextDay: row[1]!.includes('next day'), breakText: row[2]!.replace(/none| min/, '') };
+        }),
+    );
+    const week = unwrap(calculateWeek({ weekStart: '2026-12-21', mode: '12h', days }));
+    const shifts = week.days.flatMap((day) => day.shifts);
+    expect(shifts.map((shift) => (shift.status === 'ok' ? formatDuration(shift.netMinutes) : 'error'))).toEqual(rows.map((row) => row[3]));
+    for (const day of [1, 4]) {
+      const minutes = week.days[day]!.netMinutes!;
+      expect(page).toContain(`= ${minutes} minutes, which is ${formatDuration(minutes)}.`);
+    }
+    expect(page).toContain(
+      `= ${week.totalMinutes!.toLocaleString('en-US')} minutes, which is ${formatDuration(week.totalMinutes!)}, or ${formatDecimalHours(week.totalMinutes!)} decimal hours.`,
+    );
+  });
+
+  it('rounding: the week table and its totals', () => {
+    const page = file('guides/timesheet-rounding');
+    const minutes = (text: string) => {
+      const [, hour, minute] = /^(\d+):(\d+)/.exec(text)!;
+      return (Number(hour) % 12) * 60 + Number(minute);
+    };
+    const nearest = (value: number) => Math.round(value / 15) * 15;
+    const span = (text: string, adjust: (value: number) => number) => {
+      const [start, end] = text.split(' to ') as [string, string];
+      return adjust(minutes(end) + 720) - adjust(minutes(start)) - 30;
+    };
+    const rows = tableRows(page, /^\| (Mon|Tue|Wed|Thu|Fri) \|/);
+    expect(rows).toHaveLength(5);
+    let exact = 0;
+    let rounded = 0;
+    for (const [day, punches, exactText, roundedCell] of rows as [string, string, string, string][]) {
+      const [, roundedText, roundedPunches] = /^(\S+) \((.+)\)$/.exec(roundedCell) as unknown as [string, string, string];
+      expect(formatDuration(span(punches, (value) => value)), day).toBe(exactText);
+      expect(formatDuration(span(punches, nearest)), day).toBe(roundedText);
+      expect(formatDuration(span(roundedPunches, (value) => value)), day).toBe(roundedText);
+      exact += span(punches, (value) => value);
+      rounded += span(punches, nearest);
+    }
+    expect(page).toContain(`| **Week** | | **${formatDuration(exact)}** | **${formatDuration(rounded)}** |`);
+    expect(page).toContain(`gains ${rounded - exact} minutes`);
+    // Someone on the clock 8:53 to 5:07 loses 14 minutes a day.
+    expect(span('8:53 to 5:07', (value) => value) - span('8:53 to 5:07', nearest)).toBe(14);
+    expect(nearest(8 * 60 + 14)).toBe(8 * 60 + 15);
+  });
+
+  it('pay periods: weekday counts for each half of every month in 2027', () => {
+    const page = file('guides/biweekly-vs-semi-monthly');
+    const rows = tableRows(page, /^\| (January|February|March|April|May|June|July|August|September|October|November|December) \|/);
+    expect(rows).toHaveLength(12);
+    let year = 0;
+    rows.forEach((row, month) => {
+      const last = new Date(Date.UTC(2027, month + 1, 0)).getUTCDate();
+      const halves = [0, 0];
+      for (let day = 1; day <= last; day += 1) {
+        const weekday = new Date(Date.UTC(2027, month, day)).getUTCDay();
+        if (weekday > 0 && weekday < 6) halves[day <= 15 ? 0 : 1]! += 1;
+      }
+      expect(row.slice(1), row[0]).toEqual([`${halves[0]} days`, String(halves[0]! * 8), `${halves[1]} days`, String(halves[1]! * 8)]);
+      year += halves[0]! + halves[1]!;
+    });
+    expect(page).toContain(`${year} weekdays, or ${(year * 8).toLocaleString('en-US')} hours`);
+    expect(page).toContain(`yearly average is ${(year * 8) / 24}.`);
+    expect(new Date(Date.UTC(2027, 3, 15)).getUTCDay()).toBe(4);
+    expect(new Date(Date.UTC(2027, 0, 1 + 26 * 14)).toISOString().slice(0, 10)).toBe('2027-12-31');
+    expect(new Date(Date.UTC(2027, 0, 1)).getUTCDay()).toBe(5);
+  });
+
+  it('breaks: the worked day', () => {
+    const shift = unwrap(calculateShift({ startMinutes: at(8, 30), endMinutes: at(17, 15), endDayOffset: 0, breakMinutes: [45] }));
+    expect(file('guides/paid-and-unpaid-breaks')).toContain(
+      `${shift.grossMinutes} − 45 = ${shift.netMinutes} minutes, which is ${formatDuration(shift.netMinutes)}.`,
+    );
+  });
+
+  it('printable sheets: the hand sum and the quick decimals', () => {
+    const page = file('pages/printable-timesheets');
+    const total = at(7, 45) + at(8, 20) + at(7, 50);
+    expect(page).toContain(`Total: ${formatDuration(total)}, or ${formatDecimalHours(total)} decimal hours.`);
+    const pairs = tableRows(page, /^\| \d+ \|/).flatMap((row) => [row.slice(0, 2), row.slice(2)]);
+    expect(pairs).toHaveLength(12);
+    for (const [minutes, decimal] of pairs) expect(formatDecimalHours(Number(minutes)), minutes).toBe(decimal);
+  });
+
+  it('every guide states when its sources were checked and links them over https', () => {
+    for (const name of readdirSync(new URL('./guides/', import.meta.url))) {
+      const text = file(`guides/${name.replace('.md', '')}`);
+      expect(text, name).toMatch(/^checked: \d{4}-\d{2}-\d{2}$/m);
+      const urls = [...text.matchAll(/^ {4}url: (.+)$/gm)].map((match) => match[1]!);
+      expect(urls.length, name).toBeGreaterThan(0);
+      for (const url of urls) expect(url, name).toMatch(/^https:\/\//);
+    }
   });
 });

@@ -6,9 +6,10 @@
 
 import { addDays, formatDateLabel } from '../time/dateOnly';
 import { formatClock, formatDayOffset, formatDecimalHours, formatDuration, isDecimalExact, type DecimalPlaces } from '../time/format';
-import { TIMECARD_DAYS } from '../time/limits';
+import { TIMECARD_DAYS, TIMECARD_WEEK_DAYS } from '../time/limits';
 import type { TimeMode } from '../time/parse';
 import type { TimecardResult } from '../time/timecard';
+import type { WeeklyResult } from '../time/weekly';
 import type { ClockOutFormValue } from './clockOutForm';
 import type { DurationFormValue } from './durationForm';
 import type { ShiftFormValue } from './shiftForm';
@@ -210,5 +211,28 @@ export function describeTimecard(result: TimecardResult, options: { places: Deci
       `Timesheet ${periodLabel}: week 1 ${formatDuration(week1)}, week 2 ${formatDuration(week2)}, ` +
       `total ${total} (${decimal} hours, ${plural(result.totalMinutes, 'minute')}).`,
     summary: `Period total ${total}, or ${decimal} decimal hours.`,
+  };
+}
+
+export interface WeeklyDescription {
+  total: { duration: string; decimal: string; minutes: number };
+  weekLabel: string;
+  copyText: string;
+  summary: string;
+}
+
+export function describeWeek(result: WeeklyResult, options: { places: DecimalPlaces }): WeeklyDescription {
+  if (result.totalMinutes === null) throw new Error('Cannot describe a timesheet that has errors.');
+  const weekLabel = `${formatDateLabel(result.weekStart)} to ${formatDateLabel(addDays(result.weekStart, TIMECARD_WEEK_DAYS - 1))}`;
+  const total = formatDuration(result.totalMinutes);
+  const decimal = formatDecimalHours(result.totalMinutes, options.places);
+  const days = result.days
+    .filter((day) => day.shifts.some((shift) => shift.status === 'ok'))
+    .map((day) => `${formatDateLabel(day.date)}: ${formatDuration(day.netMinutes ?? 0)}`);
+  return {
+    total: { duration: total, decimal, minutes: result.totalMinutes },
+    weekLabel,
+    copyText: [`Timesheet ${weekLabel}`, ...days, `Total: ${total} (${decimal} hours, ${plural(result.totalMinutes, 'minute')})`].join('\n'),
+    summary: `Week total ${total}, or ${decimal} decimal hours.`,
   };
 }

@@ -12,7 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   <h1>Terms of use</h1>
   <PlaceholderNotice />
   <div class="prose">
-    <p>Last updated: {site.policiesUpdated}</p>
+    <p>Last updated: {site.termsUpdated}</p>
     <p>
       {operatorSentence} In these terms, &ldquo;we&rdquo; and &ldquo;our&rdquo;
       mean {site.operator.name}. By using the site you agree to these terms.
@@ -21,10 +21,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h2>What the site provides</h2>
     <p>
       The site provides free calculators for working time. They calculate durations from the values you enter, using the
-      rules described on <a href="/how-calculations-work/">how calculations work</a>.
+      rules described on <a href="/how-calculations-work/">how calculations work</a>. It also provides blank timesheets to
+      print and general guides to timesheet topics.
     </p>
 
     <h2>Not payroll, legal or professional advice</h2>
+    <p>
+      The guides are general information. They may not cover your state, contract or situation, and rules can change after
+      a guide is written. The blank timesheets may not meet every record-keeping rule that applies to you.
+    </p>
     <p>
       Results are arithmetic. They are not payroll records and are not legal, tax, accounting or employment advice. The
       tools do not apply pay rates, overtime rules, required breaks, rounding policies, daylight-saving adjustments or
@@ -54,7 +59,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h2>Acceptable use</h2>
     <p>
       Do not try to disrupt the site, probe it for vulnerabilities without permission, or copy it wholesale by automated
-      means. Normal personal and business use of the calculators is welcome.
+      means. Normal personal and business use of the calculators is welcome, and
+      you may print and copy the blank timesheets freely.
     </p>
 
     <h2>Advertising and links</h2>

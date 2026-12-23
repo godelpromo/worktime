@@ -11,7 +11,7 @@ export const site = {
   nameIsWorkingTitle: false as boolean,
   tagline: 'Fast work-hour calculations and printable timesheets',
   description:
-    'Free calculators for work hours, biweekly timecards, overnight shifts, clock-out times, decimal hours and time totals. Calculations run in your browser.',
+    'Free calculators for work hours, weekly and biweekly timesheets, overnight shifts, clock-out times, decimal hours and time totals. They run in your browser.',
   operator: {
     /** Who runs the site, as shown on About, Privacy and Terms. The owner confirmed on 2026-12-14 that there is no business. */
     name: 'Justin Felt',
@@ -27,7 +27,10 @@ export const site = {
    */
   contactEmail: 'hello@hourtidy.com' as string | null,
   /** Shown on Privacy and Terms. Update whenever those pages change. */
+  /** Date on the Privacy page. */
   policiesUpdated: 'December 14, 2026',
+  /** Date on the Terms page. */
+  termsUpdated: 'December 23, 2026',
   vendors: {
     /** Company that serves the site and therefore sees ordinary request data. */
     hosting: 'Cloudflare',
@@ -49,6 +52,7 @@ export function placeholderFields(): string[] {
     ['operator.location', site.operator.location],
     ['contactEmail', site.contactEmail],
     ['policiesUpdated', site.policiesUpdated],
+    ['termsUpdated', site.termsUpdated],
   ];
   // null means "deliberately not published yet" and is allowed.
   const missing = entries.filter(([, value]) => value !== null && isPlaceholderValue(value)).map(([key]) => key);

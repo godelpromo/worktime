@@ -1,11 +1,11 @@
 ---
 title: 'Biweekly Timecard Calculator: 14-Day Timesheet'
 heading: Biweekly Timecard Calculator
-updated: 2026-12-11
+updated: 2026-12-23
 description: Fill in a two-week timesheet with start and end times and unpaid breaks. Get daily totals, weekly subtotals and a period total, then print or download a CSV.
 intro: A two-week timesheet. Enter each day's start, end and unpaid break to get daily totals, weekly subtotals and the period total, then print it or download a CSV.
 related:
-  - work-hours-calculator
+  - weekly-timesheet-calculator
   - time-duration-calculator
   - decimal-hours-converter
 ---
@@ -68,7 +68,7 @@ Yes. Fill in only the days in your period and leave the rest blank. The two subt
 
 ### I worked two separate shifts in one day. How do I enter that?
 
-Enter the first start and the last end, and put the time between the shifts into the unpaid break. For example, 8:00 AM to 12:00 PM and 1:00 PM to 5:00 PM is 8:00 AM to 5:00 PM with a 60-minute unpaid break.
+Use the [weekly timesheet](/weekly-timesheet-calculator/), one week at a time, to keep the times of both shifts. To stay on this page, enter the first start and the last end, and put the time between the shifts into the unpaid break. For example, 8:00 AM to 12:00 PM and 1:00 PM to 5:00 PM is 8:00 AM to 5:00 PM with a 60-minute unpaid break.
 
 ### Does it calculate overtime?
 

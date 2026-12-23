@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
-import { ALL_PATHS, SUPPORT_PATHS, TOOL_PATHS } from './helpers';
+import { ALL_PATHS, GUIDE_PATHS, SUPPORT_PATHS, TOOL_PATHS } from './helpers';
 
 const ORIGIN = 'https://example.com';
 
@@ -121,7 +121,7 @@ test.describe('static HTML and metadata', () => {
     expect(sitemap).not.toContain('llms');
   });
 
-  test('the home page links to all six tools', async ({ page }) => {
+  test('the home page links to every tool', async ({ page }) => {
     await page.goto('/');
     for (const path of TOOL_PATHS) {
       await expect(page.locator(`main a[href="${path}"]`).first()).toBeVisible();
@@ -137,6 +137,12 @@ test.describe('static HTML and metadata', () => {
     expect(links.size).toBeGreaterThan(10);
     for (const link of links) {
       const pathname = link.split('#')[0]!;
+      if (pathname.endsWith('.pdf')) {
+        const file = await request.get(pathname);
+        expect(file.status(), link).toBe(200);
+        expect((await file.body()).subarray(0, 5).toString(), link).toBe('%PDF-');
+        continue;
+      }
       expect(pathname.endsWith('/'), `${link} should end with a slash`).toBe(true);
       const response = await request.get(pathname, { maxRedirects: 0 });
       expect(response.status(), link).toBe(200);
@@ -253,7 +259,7 @@ test.describe('payload', () => {
     });
     await page.goto('/work-hours-calculator/', { waitUntil: 'networkidle' });
     expect(scripts.some((name) => name.includes('ShiftCalculator'))).toBe(true);
-    for (const other of ['TimecardCalculator', 'DurationCalculator', 'DecimalConverter', 'ClockOutCalculator']) {
+    for (const other of ['TimecardCalculator', 'DurationCalculator', 'DecimalConverter', 'ClockOutCalculator', 'WeeklyTimesheet']) {
       expect(scripts.some((name) => name.includes(other)), other).toBe(false);
     }
   });
@@ -263,7 +269,7 @@ test.describe('payload', () => {
     page.on('response', (response) => {
       if (response.request().resourceType() === 'script') scripts.push(response.url());
     });
-    for (const path of ['/', '/how-calculations-work/', '/privacy/']) {
+    for (const path of ['/', '/printable-timesheets/', ...GUIDE_PATHS, '/how-calculations-work/', '/privacy/']) {
       await page.goto(path, { waitUntil: 'networkidle' });
     }
     expect(scripts).toEqual([]);
@@ -289,7 +295,7 @@ test.describe('operator pages', () => {
     await expect(page.getByText('Last updated: December 14, 2026')).toBeVisible();
     await page.goto('/terms/');
     await expect(page.getByText(/HourTidy is a personal project run by Justin Felt, an individual\. It is not a company\. In these terms, “we” and “our” mean Justin Felt\. By using the site you agree/)).toBeVisible();
-    await expect(page.getByText('Last updated: December 14, 2026')).toBeVisible();
+    await expect(page.getByText('Last updated: December 23, 2026')).toBeVisible();
   });
 
   test('the privacy page separates local storage from hosting, measurement and advertising', async ({ page }) => {

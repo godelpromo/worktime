@@ -9,7 +9,7 @@
 
 import { ERROR_CATEGORIES, type ErrorCategory } from '../time/result';
 
-export const TOOL_IDS = ['work-hours', 'overnight', 'clock-out', 'decimal', 'duration', 'timecard'] as const;
+export const TOOL_IDS = ['work-hours', 'overnight', 'clock-out', 'decimal', 'duration', 'timecard', 'weekly'] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 
 export const EXPORT_FORMATS = ['csv', 'print'] as const;

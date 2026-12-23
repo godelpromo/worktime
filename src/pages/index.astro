@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import ToolIcon from '../components/ToolIcon.astro';
 import { site } from '../config/site';
 import { toolPath, tools } from '../config/tools';
@@ -28,6 +29,7 @@ const identity = {
   email: site.contactEmail,
   founder: site.operator.isIndividual ? site.operator.name : null,
 };
+const guides = await getCollection('guides');
 const structuredData = [websiteNode(identity, Astro.site!), organizationNode(identity, Astro.site!)];
 const exampleLabel = `Example: ${shown.start} to ${shown.end} with a ${shown.breakMinutes}-minute unpaid break is ${shown.net}, or ${shown.decimal} decimal hours.`;
 ---
@@ -122,6 +124,20 @@ const exampleLabel = `Example: ${shown.start} to ${shown.end} with a ${shown.bre
         </span>
       </li>
       <li>
+        <strong>A week with split shifts</strong>
+        <span>
+          The <a href="/weekly-timesheet-calculator/">weekly timesheet</a> takes up to four
+        separate shifts a day and leaves out the time between them.
+        </span>
+      </li>
+      <li>
+        <strong>A sheet to fill in by hand</strong>
+        <span>
+          The <a href="/printable-timesheets/">printable timesheets</a> are free PDFs for a
+        week, two weeks or a month.
+        </span>
+      </li>
+      <li>
         <strong>Planning your day</strong>
         <span>
           The <a href="/clock-out-calculator/">clock-out calculator</a> tells you when you
@@ -142,6 +158,17 @@ const exampleLabel = `Example: ${shown.start} to ${shown.end} with a ${shown.bre
         durations of any length.
         </span>
       </li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="guides-heading">
+    <h2 id="guides-heading">Guides</h2>
+    <ul>
+      {guides.map((guide) => (
+        <li>
+          <a href={`/guides/${guide.id}/`}>{guide.data.heading}</a>: {guide.data.intro}
+        </li>
+      ))}
     </ul>
   </section>
 

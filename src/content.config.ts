@@ -33,4 +33,23 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { tools, pages };
+/** Reference articles. Every factual rule in one needs an entry in `sources`. */
+const guides = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/guides' }),
+  schema: z.object({
+    title: z.string().max(49),
+    heading: z.string(),
+    description: z.string().min(70).max(160),
+    /** One or two sentences under the H1, also shown on the guides index. */
+    intro: z.string(),
+    /** Date the page content last changed (YYYY-MM-DD). Shown on the page and used as the sitemap lastmod. */
+    updated: z.coerce.date(),
+    /** Date the sources were last read and compared with the text. */
+    checked: z.coerce.date(),
+    sources: z.array(z.object({ name: z.string(), url: z.url() })).min(1),
+    /** Slugs of the tools to link at the end. */
+    related: z.array(z.string()).min(1),
+  }),
+});
+
+export const collections = { tools, pages, guides };

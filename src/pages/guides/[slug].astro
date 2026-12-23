@@ -1,0 +1,69 @@
+---
+import { getCollection, render } from 'astro:content';
+import ToolIcon from '../../components/ToolIcon.astro';
+import { toolBySlug, toolPath } from '../../config/tools';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { extractQuestions } from '../../lib/seo/markdown';
+import { articleNode, displayDate, faqNode, isoDate, type JsonLdNode } from '../../lib/seo/structuredData';
+
+export async function getStaticPaths() {
+  return (await getCollection('guides')).map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+}
+
+const { guide } = Astro.props;
+const { data } = guide;
+const { Content } = await render(guide);
+const path = `/guides/${guide.id}/`;
+const pageUrl = new URL(path, Astro.site).href;
+const related = data.related.map(toolBySlug);
+const structuredData = [
+  articleNode({ name: data.heading, description: data.description, url: pageUrl, updated: data.updated }, Astro.site!),
+  faqNode(extractQuestions(guide.body ?? ''), pageUrl),
+].filter((node): node is JsonLdNode => node !== null);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  breadcrumb={[
+    { name: 'Guides', path: '/guides/' },
+    { name: data.heading, path },
+  ]}
+  structuredData={structuredData}
+>
+  <h1>{data.heading}</h1>
+  <p class="lede">{data.intro}</p>
+  <div class="prose">
+    <Content />
+    <section class="sources" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">Sources</h2>
+      <ul>
+        {data.sources.map((source) => <li><a href={source.url}>{source.name}</a></li>)}
+      </ul>
+      <p>
+        Last checked <time datetime={isoDate(data.checked)}>{displayDate(data.checked)}</time>. This guide is general
+        information about United States rules, not legal advice. Your state, contract or union agreement may set different
+        rules.
+      </p>
+    </section>
+    <p class="page-updated">Updated <time datetime={isoDate(data.updated)}>{displayDate(data.updated)}</time></p>
+  </div>
+  <section aria-labelledby="related-heading">
+    <h2 id="related-heading">Work it out</h2>
+    <ul class="card-grid">
+      {
+        related.map((item) => (
+          <li>
+            <div class="card">
+              <ToolIcon tool={item.id} />
+              <h3>
+                <a href={toolPath(item)}>{item.name}</a>
+              </h3>
+              <p>{item.summary}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
